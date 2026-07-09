@@ -41,7 +41,9 @@ jobs:
           mix local.rebar --force
 
       - name: Fetch dependencies
-        run: mix deps.get --only test
+        run: |
+          MIX_ENV=dev mix deps.get
+          MIX_ENV=test mix deps.get --only test
 
       - name: Check formatting
         run: mix format --check-formatted

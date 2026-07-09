@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "${repo_root}"
+
+echo "pre-commit: checking formatting"
+mix format --check-formatted
+
+echo "pre-commit: checking unused locked dependencies"
+MIX_ENV=dev mix deps.unlock --check-unused
+
+echo "pre-commit: checking Syncept specs"
+elixir scripts/spec_check.exs --docs docs
+
+echo "pre-commit: ok"

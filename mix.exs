@@ -80,7 +80,8 @@ defmodule OfficeSecurityCenter.MixProject do
   # See the documentation for `Mix` for more info on aliases.
   defp aliases do
     [
-      setup: ["deps.get", "assets.setup", "assets.build"],
+      setup: ["deps.get", "hooks.install", "assets.setup", "assets.build"],
+      "hooks.install": ["cmd git config core.hooksPath scripts/git-hooks"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
       "assets.build": [
         "compile",

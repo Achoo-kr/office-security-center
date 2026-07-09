@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   test:
-    name: Format, lint, and test
+    name: Test
     runs-on: ubuntu-latest
     env:
       MIX_ENV: test
@@ -45,12 +45,6 @@ jobs:
           MIX_ENV=dev mix deps.get
           MIX_ENV=test mix deps.get --only test
 
-      - name: Check formatting
-        run: mix format --check-formatted
-
-      - name: Check unused locked dependencies
-        run: MIX_ENV=dev mix deps.unlock --check-unused
-
       - name: Check Syncept specs
         run: elixir scripts/spec_check.exs --docs docs
 
@@ -69,6 +63,8 @@ jobs:
       MIX_ENV: prod
       DEPLOY_DOMAIN: hackathon.company-intelligence.org
       DEPLOY_PORT: "4000"
+      KEEP_RELEASES: "5"
+      MIN_FREE_MB: "1024"
       JIRANTON_HOST: ${{ secrets.JIRANTON_HOST }}
       JIRANTON_USER: ${{ secrets.JIRANTON_USER }}
       JIRANTON_SSH_KEY: ${{ secrets.JIRANTON_SSH_KEY }}
@@ -112,12 +108,15 @@ jobs:
       - name: Upload release
         run: |
           ssh_port="${JIRANTON_SSH_PORT:-22}"
-          remote_tar="/tmp/office_security_center-${GITHUB_SHA}.tar.gz"
-          remote_script="/tmp/jiranton_remote_deploy-${GITHUB_SHA}.sh"
+          remote_incoming="/opt/office-security-center/incoming"
+          remote_tar="${remote_incoming}/office_security_center-${GITHUB_SHA}.tar.gz"
+          remote_script="${remote_incoming}/jiranton_remote_deploy-${GITHUB_SHA}.sh"
+          ssh -i ~/.ssh/jiranton -p "$ssh_port" "${JIRANTON_USER}@${JIRANTON_HOST}" \
+            "sudo install -d -m 755 -o ${JIRANTON_USER} -g ${JIRANTON_USER} ${remote_incoming}"
           scp -i ~/.ssh/jiranton -P "$ssh_port" office_security_center.tar.gz "${JIRANTON_USER}@${JIRANTON_HOST}:${remote_tar}"
           scp -i ~/.ssh/jiranton -P "$ssh_port" scripts/deploy/jiranton_remote_deploy.sh "${JIRANTON_USER}@${JIRANTON_HOST}:${remote_script}"
           ssh -i ~/.ssh/jiranton -p "$ssh_port" "${JIRANTON_USER}@${JIRANTON_HOST}" \
-            "sudo bash ${remote_script} ${remote_tar} ${GITHUB_SHA} ${DEPLOY_DOMAIN} ${DEPLOY_PORT} ${JIRANTON_USER}"
+            "sudo KEEP_RELEASES=${KEEP_RELEASES} MIN_FREE_MB=${MIN_FREE_MB} bash ${remote_script} ${remote_tar} ${GITHUB_SHA} ${DEPLOY_DOMAIN} ${DEPLOY_PORT} ${JIRANTON_USER}; rc=\$?; rm -f ${remote_script}; exit \${rc}"
 
       - name: Verify HTTPS deployment
         run: |

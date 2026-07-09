@@ -27,9 +27,26 @@ mix archive.install hex phx_new --force
 
 ```bash
 mix setup
+git config core.hooksPath scripts/git-hooks
 ```
 
-This fetches dependencies, installs asset tools, compiles the app, and builds assets.
+This fetches dependencies, installs git hooks, installs asset tools, compiles the app, and builds assets.
+
+## Git Hooks
+
+Format and lint checks run before commit:
+
+```bash
+git config core.hooksPath scripts/git-hooks
+```
+
+The pre-commit hook runs:
+
+```bash
+mix format --check-formatted
+MIX_ENV=dev mix deps.unlock --check-unused
+elixir scripts/spec_check.exs --docs docs
+```
 
 ## Run Locally
 
@@ -51,7 +68,7 @@ iex -S mix phx.server
 
 ## Checks
 
-Run the same core checks used by CI:
+Run local quality checks:
 
 ```bash
 mix format --check-formatted
@@ -127,7 +144,7 @@ curl -I http://localhost:4000
 
 ## GitHub Actions CI/CD
 
-CI runs on every push to `main` and every pull request:
+Tests run on every push to `main` and every pull request:
 
 ```bash
 .github/workflows/ci.yml
@@ -163,7 +180,30 @@ The remote deploy script is:
 scripts/deploy/jiranton_remote_deploy.sh
 ```
 
-It installs the release under `/opt/office-security-center`, manages:
+It uploads releases to:
+
+```bash
+/opt/office-security-center/incoming
+```
+
+It installs releases under:
+
+```bash
+/opt/office-security-center/releases
+```
+
+Deployment safeguards:
+
+```bash
+KEEP_RELEASES=5
+MIN_FREE_MB=1024
+```
+
+The deploy script takes a lock, checks disk space, extracts into a staging directory,
+switches `/opt/office-security-center/current` atomically, health-checks the new
+release, rolls back on failure, and removes old releases after a successful deploy.
+
+It manages:
 
 ```bash
 /etc/office-security-center.env

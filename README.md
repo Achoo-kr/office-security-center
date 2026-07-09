@@ -1,6 +1,6 @@
-# office-security-center
+# Office Sense
 
-Phoenix LiveView prototype for the Jiran Hackathon office security dashboard.
+Phoenix LiveView prototype for the Jiran Hackathon Office Sense dashboard.
 
 ## Requirements
 

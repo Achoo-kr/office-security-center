@@ -150,7 +150,7 @@ ENV
 write_systemd_service() {
   cat >"${service_file}" <<SERVICE
 [Unit]
-Description=Office Security Center Phoenix application
+Description=Office Sense Phoenix application
 After=network.target
 
 [Service]

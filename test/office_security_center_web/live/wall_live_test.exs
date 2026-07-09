@@ -7,6 +7,8 @@ defmodule OfficeSecurityCenterWeb.WallLiveTest do
     {:ok, _view, html} = live(conn, ~p"/")
 
     assert html =~ "회사 보안 현황: 안과 밖"
+    assert html =~ "Office Sense"
+    refute html =~ "한눈" <> "보안"
     refute html =~ "fixed-view-label"
     refute html =~ ~s(id="scenario")
     refute html =~ "안 2 아침 브리핑"

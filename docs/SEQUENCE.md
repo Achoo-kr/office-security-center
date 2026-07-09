@@ -21,7 +21,7 @@ Aliveness check: elixir scripts/spec_check.exs --docs docs
 ## Order
 First slice (one observable end-to-end behavior): visiting `/` shows the fixed outside-inside dashboard.
 1. [x] Phoenix + LiveView scaffold
-2. [x] Static first slice from `index.html` fixed to the outside-inside dashboard
+2. [x] Static first slice from the source HTML fixed to the outside-inside dashboard
 3. [ ] Requesting concept spec -> checked
 4. [ ] SnapshotPresenting concept spec -> checked
 5. [ ] view_wall_snapshot sync -> checked

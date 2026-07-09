@@ -13,20 +13,20 @@ defmodule OfficeSecurityCenter.SecurityDashboard do
       brand: %{name: "Office Sense", subtitle: "CEO 보안 대시보드"},
       as_of: "2026-07-09 (목)",
       title: "회사 보안 현황: 안과 밖",
-      subtitle: "왼쪽은 세상이 우리를 보는 눈, 오른쪽은 우리가 지키는 것. 가운데가 회사의 벽입니다",
+      subtitle: "왼쪽은 밖에서 보이는 우리, 오른쪽은 우리의 내부 자산들. 가운데가 회사의 벽입니다",
       chips: [
         %{kind: "danger", text: "긴급 2"},
         %{kind: "warn", text: "확인 4"}
       ],
       outside: %{
-        title: "밖에서 본 회사",
-        subtitle: "세상이 우리를 보는 눈",
+        title: "Outside",
+        subtitle: "밖에서 보이는 우리",
         heading_class: "gc1 gr1",
         signals: outside_signals()
       },
       inside: %{
-        title: "안에서 지키는 회사",
-        subtitle: "우리가 지키고 있는 것",
+        title: "Inside",
+        subtitle: "우리의 내부 자산들",
         heading_class: "gc3 gr1",
         signals: inside_signals()
       },

@@ -90,6 +90,7 @@ defmodule OfficeSecurityCenter.MixProject do
       ],
       "assets.deploy": [
         "compile",
+        "phx.digest.clean --all --no-compile",
         "tailwind office_security_center --minify",
         "esbuild office_security_center --minify",
         "phx.digest"

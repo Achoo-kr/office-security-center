@@ -20,6 +20,9 @@ defmodule OfficeSecurityCenterWeb do
   def static_paths,
     do: ~w(assets fonts images apple-touch-icon.png favicon.ico favicon.png robots.txt)
 
+  def static_path_prefixes,
+    do: ~w(apple-touch-icon favicon robots)
+
   def router do
     quote do
       use Phoenix.Router, helpers: false

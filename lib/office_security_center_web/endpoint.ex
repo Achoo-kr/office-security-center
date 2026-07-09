@@ -25,6 +25,7 @@ defmodule OfficeSecurityCenterWeb.Endpoint do
     from: :office_security_center,
     gzip: not code_reloading?,
     only: OfficeSecurityCenterWeb.static_paths(),
+    only_matching: OfficeSecurityCenterWeb.static_path_prefixes(),
     raise_on_missing_only: code_reloading?
 
   # Code reloading can be explicitly enabled under the

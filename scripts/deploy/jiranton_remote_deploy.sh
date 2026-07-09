@@ -124,12 +124,22 @@ cleanup_old_releases() {
       done
 }
 
-write_runtime_env() {
-  local secret_key_base=""
+read_runtime_env_value() {
+  local key="$1"
 
   if [ -f "${env_file}" ]; then
-    secret_key_base="$(grep -E '^SECRET_KEY_BASE=' "${env_file}" | tail -n 1 | cut -d= -f2- || true)"
+    grep -E "^${key}=" "${env_file}" | tail -n 1 | cut -d= -f2- || true
   fi
+}
+
+write_runtime_env() {
+  local secret_key_base=""
+  local openai_api_key=""
+  local openai_base_url=""
+
+  secret_key_base="$(read_runtime_env_value SECRET_KEY_BASE)"
+  openai_api_key="$(read_runtime_env_value OPENAI_API_KEY)"
+  openai_base_url="$(read_runtime_env_value OPENAI_BASE_URL)"
 
   if [ -z "${secret_key_base}" ]; then
     secret_key_base="$(openssl rand -base64 64 | tr -d '\n')"
@@ -141,7 +151,16 @@ PHX_HOST=${domain}
 PORT=${port}
 PHX_SERVER=true
 DNS_CLUSTER_QUERY=
+OFFICE_SECURITY_CENTER_DOTENV_DIR=${base_dir}
 ENV
+
+  if [ -n "${openai_api_key}" ]; then
+    printf 'OPENAI_API_KEY=%s\n' "${openai_api_key}" >>"${env_file}"
+  fi
+
+  if [ -n "${openai_base_url}" ]; then
+    printf 'OPENAI_BASE_URL=%s\n' "${openai_base_url}" >>"${env_file}"
+  fi
 
   chown root:root "${env_file}"
   chmod 600 "${env_file}"

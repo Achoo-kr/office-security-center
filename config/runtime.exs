@@ -1,4 +1,5 @@
 import Config
+import Dotenvy
 
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
@@ -6,6 +7,35 @@ import Config
 # and secrets from environment variables or elsewhere. Do not define
 # any compile-time configuration in here, as it won't be applied.
 # The block below contains prod specific runtime configuration.
+dotenv_dirs =
+  [
+    File.cwd!(),
+    System.get_env("RELEASE_ROOT"),
+    System.get_env("OFFICE_SECURITY_CENTER_DOTENV_DIR")
+  ]
+  |> Enum.reject(&is_nil/1)
+  |> Enum.map(&Path.expand/1)
+  |> Enum.uniq()
+
+dotenv_files =
+  for dir <- dotenv_dirs,
+      file <- [".env", ".#{config_env()}.env"] do
+    Path.absname(file, dir)
+  end
+
+source!([System.get_env()] ++ dotenv_files ++ [System.get_env()])
+
+blank_to_nil = fn
+  value when is_binary(value) ->
+    if String.trim(value) == "", do: nil, else: value
+
+  value ->
+    value
+end
+
+config :office_security_center, :openai,
+  api_key: blank_to_nil.(env!("OPENAI_API_KEY", :string, nil)),
+  base_url: blank_to_nil.(env!("OPENAI_BASE_URL", :string, "https://api.openai.com/v1"))
 
 # ## Using releases
 #

@@ -28,9 +28,31 @@ mix archive.install hex phx_new --force
 ```bash
 mix setup
 git config core.hooksPath scripts/git-hooks
+cp .env.example .env
 ```
 
 This fetches dependencies, installs git hooks, installs asset tools, compiles the app, and builds assets.
+
+## Environment
+
+Local `.env` files are loaded automatically when present:
+
+```bash
+cp .env.example .env
+```
+
+Set LLM API variables:
+
+```bash
+OPENAI_API_KEY="sk-..."
+OPENAI_BASE_URL="https://api.openai.com/v1"
+```
+
+Runtime config reads these values from application config:
+
+```elixir
+Application.get_env(:office_security_center, :openai)
+```
 
 ## Git Hooks
 
@@ -113,6 +135,22 @@ Optional:
 
 ```bash
 export DNS_CLUSTER_QUERY=""
+export OPENAI_API_KEY="sk-..."
+export OPENAI_BASE_URL="https://api.openai.com/v1"
+```
+
+The release also loads `.env` automatically. For the jiranton server, place it here:
+
+```bash
+ssh jiranton 'sudo install -m 600 -o root -g root /dev/null /opt/office-security-center/.env'
+ssh jiranton 'sudoedit /opt/office-security-center/.env'
+```
+
+Example production `.env`:
+
+```bash
+OPENAI_API_KEY="sk-..."
+OPENAI_BASE_URL="https://api.openai.com/v1"
 ```
 
 ## Deploy With Mix Release

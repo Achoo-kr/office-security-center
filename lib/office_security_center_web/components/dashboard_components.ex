@@ -153,7 +153,15 @@ defmodule OfficeSecurityCenterWeb.DashboardComponents do
   def actions(assigns) do
     ~H"""
     <div class="ovi-actions">
-      <button :for={action <- @actions} type="button" class={action.class}>{action.label}</button>
+      <button
+        :for={action <- @actions}
+        type="button"
+        class={button_class(action)}
+        phx-click="dashboard_action"
+        phx-value-action={action.id}
+      >
+        {action.label}
+      </button>
     </div>
     """
   end
@@ -163,7 +171,15 @@ defmodule OfficeSecurityCenterWeb.DashboardComponents do
   def prescription(assigns) do
     ~H"""
     <div class="rx">
-      <span>{@prescription.text}</span><button type="button" class="btn sm">{@prescription.action}</button>
+      <span>{@prescription.text}</span>
+      <button
+        type="button"
+        class={button_class(@prescription.action)}
+        phx-click="dashboard_action"
+        phx-value-action={@prescription.action.id}
+      >
+        {@prescription.action.label}
+      </button>
     </div>
     """
   end
@@ -193,7 +209,14 @@ defmodule OfficeSecurityCenterWeb.DashboardComponents do
           <div class="cz-title">{@cross_wall.title}</div>
           <div class="cz-sub">{@cross_wall.description}</div>
         </div>
-        <button type="button" class="btn primary">{@cross_wall.action}</button>
+        <button
+          type="button"
+          class={button_class(@cross_wall.action)}
+          phx-click="dashboard_action"
+          phx-value-action={@cross_wall.action.id}
+        >
+          {@cross_wall.action.label}
+        </button>
       </div>
       <div class="cz-empty">{@cross_wall.empty}</div>
     </div>
@@ -223,4 +246,16 @@ defmodule OfficeSecurityCenterWeb.DashboardComponents do
       |> assign(:details_after_media, [])
     end
   end
+
+  defp button_class(action) do
+    styles = action[:style] || []
+    style_classes = styles |> List.wrap() |> Enum.map(&button_style_class/1)
+
+    ["btn" | style_classes]
+  end
+
+  defp button_style_class(:primary), do: "primary"
+  defp button_style_class(:lock), do: "lockbtn"
+  defp button_style_class(:small), do: "sm"
+  defp button_style_class(_unknown), do: nil
 end

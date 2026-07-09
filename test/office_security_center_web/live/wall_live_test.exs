@@ -10,12 +10,22 @@ defmodule OfficeSecurityCenterWeb.WallLiveTest do
     assert html =~ "Office Sense"
     assert html =~ ~s(/images/office-sense-mark.png)
     assert html =~ "보안 운영 데이터 기준일: 2026-07-09"
+    assert html =~ ~s(phx-click="dashboard_action")
     refute html =~ "한눈" <> "보안"
     refute html =~ "프로토타입" <> " v0.2"
     refute html =~ "시연" <> " 데이터"
+    refute html =~ "이 동작은 아직 연결되지 않았습니다"
     refute html =~ "fixed-view-label"
     refute html =~ ~s(id="scenario")
     refute html =~ "안 2 아침 브리핑"
     refute html =~ "안 6 리스크 지도"
+  end
+
+  test "dashboard actions are handled by the LiveView", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/")
+
+    assert view
+           |> element(".crosszone button", "계정 잠금 지시")
+           |> render_click() =~ "퇴사자 계정 잠금 요청을 접수했습니다."
   end
 end

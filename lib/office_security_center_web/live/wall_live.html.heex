@@ -20,4 +20,4 @@
 
 <.dashboard_footer snapshot={@snapshot} />
 
-<div class="toast" id="toast">{@snapshot.toast}</div>
+<div :if={@action_notice} class="toast show" id="toast">{@action_notice}</div>

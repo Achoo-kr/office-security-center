@@ -33,9 +33,32 @@ defmodule OfficeSecurityCenter.SecurityDashboard do
       wall_segments: wall_segments(),
       cross_wall: cross_wall_signal(),
       footer:
-        "보안 운영 데이터 기준일: 2026-07-09. 개인 계정 정보는 기본 마스킹 처리되며, 실명과 원본 로그는 보안담당자 권한에서만 열람할 수 있습니다.",
-      toast: "이 동작은 아직 연결되지 않았습니다"
+        "보안 운영 데이터 기준일: 2026-07-09. 개인 계정 정보는 기본 마스킹 처리되며, 실명과 원본 로그는 보안담당자 권한에서만 열람할 수 있습니다."
     }
+  end
+
+  def action_notice("open_dark_web_detail") do
+    "상세 열람 요청을 보안담당자에게 전달했습니다."
+  end
+
+  def action_notice("schedule_certificate_renewal") do
+    "인증서 갱신 일정을 담당자에게 요청했습니다."
+  end
+
+  def action_notice("request_person_investigation") do
+    "요주의 인원 조사를 보안담당자에게 요청했습니다."
+  end
+
+  def action_notice("lock_offboarded_account") do
+    "퇴사자 계정 잠금 요청을 접수했습니다."
+  end
+
+  def action_notice("request_officekeeper_quote") do
+    "OfficeKeeper 설치 견적 요청을 접수했습니다."
+  end
+
+  def action_notice(_unknown_action) do
+    "요청을 접수했습니다."
   end
 
   defp outside_signals do
@@ -76,7 +99,11 @@ defmodule OfficeSecurityCenter.SecurityDashboard do
           detail("유형: 계정 정보 / 그중 1건은 퇴사자 계정으로 확인 / 상세 내용은 잠겨 있습니다")
         ],
         actions: [
-          %{class: "btn lockbtn sm", label: "상세 열람: ZeroDarkWeb Pro 🔒"}
+          %{
+            id: :open_dark_web_detail,
+            label: "상세 열람: ZeroDarkWeb Pro 🔒",
+            style: [:lock, :small]
+          }
         ]
       },
       %{
@@ -90,7 +117,7 @@ defmodule OfficeSecurityCenter.SecurityDashboard do
           detail([text("보안 인증서 만료 "), text("D-14", "mono")])
         ],
         actions: [
-          %{class: "btn sm", label: "갱신 일정 잡기"}
+          %{id: :schedule_certificate_renewal, label: "갱신 일정 잡기", style: :small}
         ]
       }
     ]
@@ -134,7 +161,7 @@ defmodule OfficeSecurityCenter.SecurityDashboard do
           detail("같은 인원의 메일, PC 이벤트 12건 누적 / 실명은 보안담당자 권한에서만 표시됩니다")
         ],
         actions: [
-          %{class: "btn primary sm", label: "보안담당자 조사 지시"}
+          %{id: :request_person_investigation, label: "보안담당자 조사 지시", style: [:primary, :small]}
         ]
       },
       %{
@@ -154,7 +181,7 @@ defmodule OfficeSecurityCenter.SecurityDashboard do
           ])
         ],
         actions: [
-          %{class: "btn primary sm", label: "계정 잠금 지시"}
+          %{id: :lock_offboarded_account, label: "계정 잠금 지시", style: [:primary, :small]}
         ]
       },
       %{
@@ -178,7 +205,10 @@ defmodule OfficeSecurityCenter.SecurityDashboard do
             tag: %{kind: "ok", text: "정상 추정"}
           }
         ],
-        prescription: %{text: "처방: 미설치 9명에 OfficeKeeper 설치", action: "설치 견적"}
+        prescription: %{
+          text: "처방: 미설치 9명에 OfficeKeeper 설치",
+          action: %{id: :request_officekeeper_quote, label: "설치 견적", style: :small}
+        }
       }
     ]
   end
@@ -198,7 +228,7 @@ defmodule OfficeSecurityCenter.SecurityDashboard do
       link_no: 1,
       title: "다크웹 노출 계정 = 퇴사자 계정, 지난 24시간 메일 5건 발송",
       description: "밖의 노출과 안의 발신 활동이 같은 계정에서 관측되었습니다. 계정 잠금과 비밀번호 변경을 권고합니다.",
-      action: "계정 잠금 지시",
+      action: %{id: :lock_offboarded_account, label: "계정 잠금 지시", style: :primary},
       empty: "그 외 이번 주 벽을 관통한 신호는 없습니다"
     }
   end

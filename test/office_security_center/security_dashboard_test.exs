@@ -13,4 +13,11 @@ defmodule OfficeSecurityCenter.SecurityDashboardTest do
     assert snapshot.cross_wall.count == 1
     assert snapshot.footer =~ "보안 운영 데이터 기준일: 2026-07-09"
   end
+
+  test "action_notice returns service-like feedback for dashboard actions" do
+    assert SecurityDashboard.action_notice("lock_offboarded_account") ==
+             "퇴사자 계정 잠금 요청을 접수했습니다."
+
+    assert SecurityDashboard.action_notice("unknown_action") == "요청을 접수했습니다."
+  end
 end

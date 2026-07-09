@@ -46,20 +46,6 @@ liveSocket.connect()
 // >> liveSocket.disableLatencySim()
 window.liveSocket = liveSocket
 
-let toastTimer = null
-
-document.addEventListener("click", event => {
-  const button = event.target.closest(".btn")
-  const toast = document.getElementById("toast")
-
-  if (button && toast) {
-    toast.classList.add("show")
-    clearTimeout(toastTimer)
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 1600)
-  }
-
-})
-
 // The lines below enable quality of life phoenix_live_reload
 // development features:
 //

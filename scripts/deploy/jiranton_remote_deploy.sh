@@ -115,6 +115,19 @@ rm -f /etc/nginx/sites-enabled/default
 nginx -t
 systemctl reload nginx
 
-curl -fsS "http://127.0.0.1:${port}/" >/dev/null
+for attempt in $(seq 1 30); do
+  if curl -fsS "http://127.0.0.1:${port}/" >/dev/null; then
+    break
+  fi
+
+  if [ "${attempt}" -eq 30 ]; then
+    systemctl --no-pager --full status "${app_name}.service" || true
+    journalctl -u "${app_name}.service" -n 80 --no-pager || true
+    exit 1
+  fi
+
+  sleep 1
+done
+
 systemctl --no-pager --full status "${app_name}.service"
 rm -f "${release_tar}"

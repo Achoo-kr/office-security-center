@@ -121,4 +121,4 @@ jobs:
 
       - name: Verify HTTPS deployment
         run: |
-          curl -fsS --retry 10 --retry-delay 3 "https://${DEPLOY_DOMAIN}/" | grep -F "회사 보안 현황: 안과 밖"
+          curl -fsS --retry 10 --retry-delay 3 --retry-connrefused "https://${DEPLOY_DOMAIN}/" | grep -F "회사 보안 현황: 안과 밖"

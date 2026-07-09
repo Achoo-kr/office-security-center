@@ -12,9 +12,14 @@ defmodule OfficeSecurityCenterWeb.WallLiveTest do
     assert html =~ "밖에서 보이는 우리"
     assert html =~ "Inside"
     assert html =~ "우리의 내부 자산들"
+    assert html =~ "외부 평판"
+    assert html =~ "긍정 3 / 부정 0"
+    assert html =~ "Jobplanet"
     assert html =~ ~s(/images/office-sense-mark.png)
     assert html =~ "보안 운영 데이터 기준일: 2026-07-09"
     assert html =~ ~s(phx-click="dashboard_action")
+    refute html =~ "뉴스 평판"
+    refute html =~ "채용 평판"
     refute html =~ "한눈" <> "보안"
     refute html =~ "프로토타입" <> " v0.2"
     refute html =~ "시연" <> " 데이터"

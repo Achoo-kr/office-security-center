@@ -64,26 +64,18 @@ defmodule OfficeSecurityCenter.SecurityDashboard do
   defp outside_signals do
     [
       %{
-        id: :news_reputation,
-        grid_class: "gc1 gr2",
-        dot: "ok",
-        name: "뉴스 평판",
-        chip: %{kind: "ok", text: "정상"},
-        value_fragments: [text("긍정 3 "), text("/", "sep"), text(" 부정 0")],
-        details: [
-          detail("Perplexity 특이사항 판정: 없음 / 7일 연속 특이 없음")
-        ]
-      },
-      %{
-        id: :hiring_reputation,
-        grid_class: "gc1 gr3",
-        dot: "ok",
-        name: "채용 평판",
+        id: :external_reputation,
+        grid_class: "gc1 gr2 reputation-combined",
+        dot: "warn",
+        name: "외부 평판",
         chip: %{kind: "warn", text: "관찰"},
-        value_class: "mono",
-        value_fragments: [text("3.8")],
+        ministats: [
+          %{label: "뉴스", value: "긍정 3 / 부정 0"},
+          %{label: "채용", value: "3.8", value_class: "warn-t"}
+        ],
         details: [
-          detail("Jobplanet, 30일 -0.2 / 최근 리뷰 키워드: 야근, 복지")
+          detail("뉴스: Perplexity 특이사항 판정 없음 / 7일 연속 특이 없음"),
+          detail("채용: Jobplanet, 30일 -0.2 / 최근 리뷰 키워드: 야근, 복지")
         ]
       },
       %{

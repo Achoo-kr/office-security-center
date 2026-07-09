@@ -119,6 +119,7 @@ button{font-family:inherit}
 .ovi-grid{display:grid;grid-template-columns:1fr 64px 1fr;gap:14px 0;align-items:stretch}
 .gc1{grid-column:1}.gc2{grid-column:2}.gc3{grid-column:3}
 .gr1{grid-row:1}.gr2{grid-row:2}.gr3{grid-row:3}.gr4{grid-row:4}.gr5{grid-row:5}
+.reputation-combined{grid-row:2 / span 2}
 .colhead{padding:0 2px 2px}
 .colhead h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
 .colhead p{margin:2px 0 0;color:var(--muted);font-size:12.5px}

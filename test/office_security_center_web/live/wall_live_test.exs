@@ -8,6 +8,7 @@ defmodule OfficeSecurityCenterWeb.WallLiveTest do
 
     assert html =~ "회사 보안 현황: 안과 밖"
     assert html =~ "Office Sense"
+    assert html =~ ~s(/images/office-sense-mark.png)
     assert html =~ "보안 운영 데이터 기준일: 2026-07-09"
     refute html =~ "한눈" <> "보안"
     refute html =~ "프로토타입" <> " v0.2"

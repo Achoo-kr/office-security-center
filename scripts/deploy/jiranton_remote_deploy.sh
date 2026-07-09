@@ -136,10 +136,12 @@ write_runtime_env() {
   local secret_key_base=""
   local openai_api_key=""
   local openai_base_url=""
+  local openai_model=""
 
   secret_key_base="$(read_runtime_env_value SECRET_KEY_BASE)"
   openai_api_key="$(read_runtime_env_value OPENAI_API_KEY)"
   openai_base_url="$(read_runtime_env_value OPENAI_BASE_URL)"
+  openai_model="$(read_runtime_env_value OPENAI_MODEL)"
 
   if [ -z "${secret_key_base}" ]; then
     secret_key_base="$(openssl rand -base64 64 | tr -d '\n')"
@@ -160,6 +162,10 @@ ENV
 
   if [ -n "${openai_base_url}" ]; then
     printf 'OPENAI_BASE_URL=%s\n' "${openai_base_url}" >>"${env_file}"
+  fi
+
+  if [ -n "${openai_model}" ]; then
+    printf 'OPENAI_MODEL=%s\n' "${openai_model}" >>"${env_file}"
   fi
 
   chown root:root "${env_file}"

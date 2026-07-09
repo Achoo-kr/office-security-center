@@ -35,7 +35,9 @@ end
 
 config :office_security_center, :openai,
   api_key: blank_to_nil.(env!("OPENAI_API_KEY", :string, nil)),
-  base_url: blank_to_nil.(env!("OPENAI_BASE_URL", :string, "https://api.openai.com/v1"))
+  base_url:
+    blank_to_nil.(env!("OPENAI_BASE_URL", :string, "https://jiran-llm.algorix.services/v1")),
+  model: blank_to_nil.(env!("OPENAI_MODEL", :string, "claude-sonnet-5"))
 
 # ## Using releases
 #

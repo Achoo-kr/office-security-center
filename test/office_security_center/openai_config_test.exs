@@ -6,5 +6,6 @@ defmodule OfficeSecurityCenter.OpenAIConfigTest do
 
     assert Keyword.has_key?(openai_config, :api_key)
     assert Keyword.has_key?(openai_config, :base_url)
+    assert Keyword.has_key?(openai_config, :model)
   end
 end

@@ -45,13 +45,20 @@ Set LLM API variables:
 
 ```bash
 OPENAI_API_KEY="sk-..."
-OPENAI_BASE_URL="https://api.openai.com/v1"
+OPENAI_BASE_URL="https://jiran-llm.algorix.services/v1"
+OPENAI_MODEL="claude-sonnet-5"
 ```
 
 Runtime config reads these values from application config:
 
 ```elixir
 Application.get_env(:office_security_center, :openai)
+```
+
+Run a local completion smoke test after setting `OPENAI_API_KEY`:
+
+```bash
+mix run -e 'IO.puts OfficeSecurityCenter.LLM.ChatClient.complete!("안녕. 한 문장으로 답해줘")'
 ```
 
 ## Git Hooks
@@ -136,7 +143,8 @@ Optional:
 ```bash
 export DNS_CLUSTER_QUERY=""
 export OPENAI_API_KEY="sk-..."
-export OPENAI_BASE_URL="https://api.openai.com/v1"
+export OPENAI_BASE_URL="https://jiran-llm.algorix.services/v1"
+export OPENAI_MODEL="claude-sonnet-5"
 ```
 
 The release also loads `.env` automatically. For the jiranton server, place it here:
@@ -150,7 +158,8 @@ Example production `.env`:
 
 ```bash
 OPENAI_API_KEY="sk-..."
-OPENAI_BASE_URL="https://api.openai.com/v1"
+OPENAI_BASE_URL="https://jiran-llm.algorix.services/v1"
+OPENAI_MODEL="claude-sonnet-5"
 ```
 
 ## Deploy With Mix Release

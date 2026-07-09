@@ -243,7 +243,7 @@ button{font-family:inherit}
 
 /* ---------- responsive ---------- */
 @media (max-width:920px){
-  .topbar-in{height:auto;padding:10px 0;flex-wrap:wrap;gap:10px}
+  .topbar-in{height:auto;padding:10px calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));flex-wrap:wrap;gap:10px}
   .switch{order:3;width:100%;margin-left:0}
   .switch button{flex:1;justify-content:center}
   .switch button .kbd{display:none}

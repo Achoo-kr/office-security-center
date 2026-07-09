@@ -123,8 +123,11 @@ button{font-family:inherit}
 .colhead{padding:0 2px 2px}
 .colhead h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
 .colhead p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
-.ovi-card{padding:16px 18px;display:flex;flex-direction:column;gap:8px;height:100%}
+.ovi-card{position:relative;padding:16px 18px;display:flex;flex-direction:column;gap:8px;height:100%;overflow:visible}
 .ovi-card.hot{border-left:4px solid var(--danger)}
+.ovi-card.linked::before{content:"";position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid var(--danger);box-shadow:0 0 0 3px var(--danger-bg);transform:translateY(-50%);z-index:4}
+.ovi-card.linked.gc1::before{right:-6px}
+.ovi-card.linked.gc3::before{left:-6px}
 .ovi-top{display:flex;align-items:center;gap:9px}
 .ovi-name{font-weight:700;font-size:14px;flex:1}
 .big{font-size:21px;font-weight:800;letter-spacing:-.02em}
@@ -145,13 +148,14 @@ button{font-family:inherit}
 .wallseg::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-14px;bottom:-14px;width:16px;background:repeating-linear-gradient(45deg,#E1DCCB 0 5px,#ECE7D8 5px 10px)}
 .wallseg.first::before{top:0;border-radius:8px 8px 0 0}
 .wallseg.last::before{bottom:0;border-radius:0 0 8px 8px}
-.crackwrap{position:absolute;inset:0;display:grid;place-items:center;z-index:2}
-.crackwrap svg{width:22px;height:64px;overflow:visible}
-.crackwrap path{stroke:var(--danger);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round;animation:pulse 1.8s ease-in-out infinite}
+.connectorwrap{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none}
+.connectorwrap svg{width:calc(100% + 14px);height:34px;overflow:visible}
+.connectorwrap polyline{fill:none;stroke:var(--danger);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(179,54,42,.22));animation:pulse 1.8s ease-in-out infinite}
+.connectorwrap circle{fill:#fff;stroke:var(--danger);stroke-width:2.4;animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
-@media (prefers-reduced-motion:reduce){.crackwrap path{animation:none}}
+@media (prefers-reduced-motion:reduce){.connectorwrap polyline,.connectorwrap circle{animation:none}}
 .linkno{width:18px;height:18px;border-radius:50%;background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center;flex:none}
-.crackwrap .linkno{position:absolute;top:calc(50% + 38px);left:50%;transform:translateX(-50%)}
+.connectorwrap .linkno{position:absolute;top:calc(50% + 21px);left:50%;transform:translateX(-50%)}
 .emptycard{border-style:dashed;box-shadow:none;background:repeating-linear-gradient(45deg,#FCFBF8 0 6px,#F4F1E9 6px 12px);align-items:center;justify-content:center;text-align:center;gap:6px}
 .emptycard .lk{font-size:20px}
 .crosszone{grid-column:1 / -1;margin-top:8px;border-left:4px solid var(--danger);padding:16px 20px}

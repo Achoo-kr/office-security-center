@@ -57,7 +57,12 @@ defmodule OfficeSecurityCenterWeb.DashboardComponents do
     assigns = assign_detail_sections(assigns)
 
     ~H"""
-    <div class={["card ovi-card", @signal.grid_class, @signal[:hot] && "hot"]}>
+    <div class={[
+      "card ovi-card",
+      @signal.grid_class,
+      @signal[:hot] && "hot",
+      @signal[:link_no] && "linked"
+    ]}>
       <div class="ovi-top">
         <span class={["dot", @signal.dot]}></span>
         <span class="ovi-name">{@signal.name}</span>
@@ -189,8 +194,11 @@ defmodule OfficeSecurityCenterWeb.DashboardComponents do
   def wall_segment(assigns) do
     ~H"""
     <div class={["wallseg", @segment.class]} aria-hidden="true">
-      <div :if={@segment[:crack?]} class="crackwrap">
-        <svg viewBox="0 0 22 64"><path d="M11 0 L6 14 L15 26 L5 42 L14 54 L11 64" /></svg>
+      <div :if={@segment[:connector?]} class="connectorwrap">
+        <svg viewBox="0 0 64 34" preserveAspectRatio="none">
+          <polyline points="0,17 22,17 32,7 42,17 64,17" />
+          <circle cx="32" cy="7" r="3.2" />
+        </svg>
         <span class="linkno">{@segment.link_no}</span>
       </div>
     </div>

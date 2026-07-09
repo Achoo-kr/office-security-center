@@ -209,7 +209,7 @@ defmodule OfficeSecurityCenter.SecurityDashboard do
     [
       %{class: "gc2 gr2 first"},
       %{class: "gc2 gr3"},
-      %{class: "gc2 gr4", crack?: true, link_no: 1},
+      %{class: "gc2 gr4", connector?: true, link_no: 1},
       %{class: "gc2 gr5 last"}
     ]
   end

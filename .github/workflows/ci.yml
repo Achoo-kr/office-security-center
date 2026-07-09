@@ -59,3 +59,67 @@ jobs:
 
       - name: Run tests
         run: mix test
+
+  deploy:
+    name: Deploy to jiranton
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    env:
+      MIX_ENV: prod
+      DEPLOY_DOMAIN: hackathon.company-intelligence.org
+      DEPLOY_PORT: "4000"
+      JIRANTON_HOST: ${{ secrets.JIRANTON_HOST }}
+      JIRANTON_USER: ${{ secrets.JIRANTON_USER }}
+      JIRANTON_SSH_KEY: ${{ secrets.JIRANTON_SSH_KEY }}
+      JIRANTON_SSH_PORT: ${{ secrets.JIRANTON_SSH_PORT }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Erlang and Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: "29.0"
+          elixir-version: "1.20.2"
+
+      - name: Install Hex and Rebar
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+
+      - name: Fetch production dependencies
+        run: mix deps.get --only prod
+
+      - name: Build release
+        run: |
+          mix assets.deploy
+          mix compile
+          mix release --overwrite
+          tar -czf office_security_center.tar.gz -C _build/prod/rel office_security_center
+
+      - name: Configure SSH
+        run: |
+          : "${JIRANTON_HOST:?Missing JIRANTON_HOST secret}"
+          : "${JIRANTON_USER:?Missing JIRANTON_USER secret}"
+          : "${JIRANTON_SSH_KEY:?Missing JIRANTON_SSH_KEY secret}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$JIRANTON_SSH_KEY" > ~/.ssh/jiranton
+          chmod 600 ~/.ssh/jiranton
+          ssh-keyscan -p "${JIRANTON_SSH_PORT:-22}" "$JIRANTON_HOST" >> ~/.ssh/known_hosts
+
+      - name: Upload release
+        run: |
+          ssh_port="${JIRANTON_SSH_PORT:-22}"
+          remote_tar="/tmp/office_security_center-${GITHUB_SHA}.tar.gz"
+          remote_script="/tmp/jiranton_remote_deploy-${GITHUB_SHA}.sh"
+          scp -i ~/.ssh/jiranton -P "$ssh_port" office_security_center.tar.gz "${JIRANTON_USER}@${JIRANTON_HOST}:${remote_tar}"
+          scp -i ~/.ssh/jiranton -P "$ssh_port" scripts/deploy/jiranton_remote_deploy.sh "${JIRANTON_USER}@${JIRANTON_HOST}:${remote_script}"
+          ssh -i ~/.ssh/jiranton -p "$ssh_port" "${JIRANTON_USER}@${JIRANTON_HOST}" \
+            "sudo bash ${remote_script} ${remote_tar} ${GITHUB_SHA} ${DEPLOY_DOMAIN} ${DEPLOY_PORT} ${JIRANTON_USER}"
+
+      - name: Verify HTTPS deployment
+        run: |
+          curl -fsS --retry 10 --retry-delay 3 "https://${DEPLOY_DOMAIN}/" | grep -F "회사 보안 현황: 안과 밖"

@@ -1,2 +1,181 @@
 # office-security-center
-Jiran Hackathon
+
+Phoenix LiveView prototype for the Jiran Hackathon office security dashboard.
+
+## Requirements
+
+```bash
+elixir --version
+mix --version
+```
+
+Recommended local versions:
+
+```text
+Elixir 1.20.2
+Erlang/OTP 29
+Phoenix 1.8.9
+```
+
+Install the Phoenix generator if needed:
+
+```bash
+mix archive.install hex phx_new --force
+```
+
+## Setup
+
+```bash
+mix setup
+```
+
+This fetches dependencies, installs asset tools, compiles the app, and builds assets.
+
+## Run Locally
+
+```bash
+mix phx.server
+```
+
+Open:
+
+```bash
+open http://localhost:4000
+```
+
+Or run inside IEx:
+
+```bash
+iex -S mix phx.server
+```
+
+## Checks
+
+Run the same core checks used by CI:
+
+```bash
+mix format --check-formatted
+MIX_ENV=dev mix deps.unlock --check-unused
+elixir scripts/spec_check.exs --docs docs
+MIX_ENV=test mix compile --warnings-as-errors
+MIX_ENV=test mix test
+```
+
+## Assets
+
+Development build:
+
+```bash
+mix assets.build
+```
+
+Production build:
+
+```bash
+MIX_ENV=prod mix assets.deploy
+```
+
+## Production Env Vars
+
+Generate a secret:
+
+```bash
+mix phx.gen.secret
+```
+
+Set required runtime variables:
+
+```bash
+export SECRET_KEY_BASE="replace-with-generated-secret"
+export PHX_HOST="your-domain.example"
+export PORT="4000"
+export PHX_SERVER="true"
+```
+
+Optional:
+
+```bash
+export DNS_CLUSTER_QUERY=""
+```
+
+## Deploy With Mix Release
+
+Build a release locally:
+
+```bash
+MIX_ENV=prod mix deps.get --only prod
+MIX_ENV=prod mix assets.deploy
+MIX_ENV=prod mix compile
+MIX_ENV=prod mix release
+```
+
+Start the release:
+
+```bash
+SECRET_KEY_BASE="$(mix phx.gen.secret)" \
+PHX_HOST="localhost" \
+PORT="4000" \
+PHX_SERVER="true" \
+_build/prod/rel/office_security_center/bin/office_security_center start
+```
+
+Check locally:
+
+```bash
+curl -I http://localhost:4000
+```
+
+## GitHub Actions CI/CD
+
+CI runs on every push to `main` and every pull request:
+
+```bash
+.github/workflows/ci.yml
+```
+
+On `main` pushes, the deploy job builds a production release and deploys it to:
+
+```bash
+https://hackathon.company-intelligence.org/
+```
+
+Required repository secrets:
+
+```bash
+JIRANTON_HOST=54.95.131.82
+JIRANTON_USER=ubuntu
+JIRANTON_SSH_PORT=22
+JIRANTON_SSH_KEY=<private SSH key that can login to jiranton>
+```
+
+Set them with GitHub CLI:
+
+```bash
+gh secret set JIRANTON_HOST --body "54.95.131.82"
+gh secret set JIRANTON_USER --body "ubuntu"
+gh secret set JIRANTON_SSH_PORT --body "22"
+gh secret set JIRANTON_SSH_KEY < /path/to/private/key
+```
+
+The remote deploy script is:
+
+```bash
+scripts/deploy/jiranton_remote_deploy.sh
+```
+
+It installs the release under `/opt/office-security-center`, manages:
+
+```bash
+/etc/office-security-center.env
+/etc/systemd/system/office-security-center.service
+/etc/nginx/sites-available/office-security-center
+```
+
+Useful server checks:
+
+```bash
+ssh jiranton 'sudo systemctl status office-security-center --no-pager'
+ssh jiranton 'sudo journalctl -u office-security-center -n 100 --no-pager'
+ssh jiranton 'sudo nginx -t'
+curl -I https://hackathon.company-intelligence.org/
+```

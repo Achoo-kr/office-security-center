@@ -1,0 +1,6 @@
+interface:
+  display_name: "Manual Deploy"
+  short_description: "Deploy Office Sense to jiranton safely"
+  default_prompt: "Use $manual-deploy to manually deploy Office Sense to jiranton and verify production."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한눈보안 CEO 대시보드 프로토타입</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F4EF; --surface:#FFFFFF; --ink:#1D2126; --muted:#6E7480; --faint:#9AA0AB;
+  --line:#E6E1D6; --line-soft:#EFEBE1;
+  --brand:#16324F; --brand-soft:#E8EEF5;
+  --ok:#177E54; --ok-bg:#E7F3ED;
+  --warn:#A8720F; --warn-bg:#FAF1DE;
+  --danger:#B3362A; --danger-bg:#F9E9E6;
+  --lockc:#4A5568;
+  --ext:#3E5C8A; --cnt:#8A6A2E; --int:#7C4258;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(29,33,38,.04), 0 8px 24px rgba(29,33,38,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.mono{font-family:'JetBrains Mono','SF Mono',ui-monospace,monospace;font-feature-settings:'tnum';letter-spacing:-.01em}
+.serif{font-family:'Noto Serif KR',serif}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(246,244,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
+.brand .mark{width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.brand small{font-weight:500;color:var(--muted);font-size:12px}
+.switch{display:flex;background:#ECE8DE;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;margin-left:auto}
+.switch button{appearance:none;border:0;background:transparent;padding:7px 13px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.switch button .kbd{font-family:'JetBrains Mono',monospace;font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 4px;background:#fff;color:var(--faint)}
+.switch button.on{background:var(--brand);color:#fff}
+.switch button.on .kbd{border-color:rgba(255,255,255,.35);background:transparent;color:rgba(255,255,255,.75)}
+.topdate{font-size:12.5px;color:var(--muted);white-space:nowrap}
+
+/* ---------- scenario ribbon ---------- */
+.scenario{background:#F0EDE2;border-bottom:1px solid var(--line)}
+.scenario-in{display:flex;align-items:center;gap:10px;padding:8px 24px;font-size:12.5px;color:var(--muted)}
+.sc-tag{font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:11px;white-space:nowrap}
+.sc-close{margin-left:auto;border:0;background:transparent;color:var(--faint);font-size:16px;cursor:pointer;line-height:1;padding:2px 6px}
+
+/* ---------- common ---------- */
+.view{display:none;padding:26px 0 72px;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+.brief-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+.v-title{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.v-sub{margin:3px 0 0;color:var(--muted);font-size:13px}
+.sentbadge{font-size:12px;color:var(--muted)}
+.headchips{display:flex;gap:6px}
+.sect{margin-top:26px}
+.sect-label{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font-size:11px}
+.right-note{margin-left:auto;font-weight:500;color:var(--faint);letter-spacing:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.dot.ok{background:var(--ok)}
+.dot.warn{background:var(--warn)}
+.dot.danger{background:var(--danger);box-shadow:0 0 0 3px var(--danger-bg)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.chip.ok{color:var(--ok);background:var(--ok-bg)}
+.chip.warn{color:var(--warn);background:var(--warn-bg)}
+.chip.danger{color:var(--danger);background:var(--danger-bg)}
+.chip.lock{color:var(--lockc);background:#EEF0F3}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);transition:border-color .15s,color .15s}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#0F2438}
+.btn.lockbtn{border-style:dashed;color:var(--brand)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.tag{font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.tag.danger{color:var(--danger);background:var(--danger-bg)}
+.tag.warn{color:var(--warn);background:var(--warn-bg)}
+.tag.mute{color:var(--muted);background:#F0EDE5}
+
+/* ---------- view A : briefing ---------- */
+.headline{padding:26px 28px;border-left:4px solid var(--danger)}
+.headline p{font-size:20px;line-height:1.65;font-weight:600;margin:0;letter-spacing:-.01em}
+.closure{margin-top:16px;padding-top:13px;border-top:1px dashed var(--line);color:var(--muted);font-size:13px;display:flex;gap:8px;align-items:baseline}
+.closure .ck{color:var(--ok);font-weight:800}
+.alertcard{padding:17px 20px;display:flex;flex-direction:column;gap:9px;border-left:4px solid transparent}
+.alertcard + .alertcard{margin-top:10px}
+.alertcard.danger{border-left-color:var(--danger)}
+.alertcard.warn{border-left-color:var(--warn)}
+.alert-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.alert-title{font-weight:700;font-size:15px}
+.newtag{font-size:10px;font-weight:800;color:#fff;background:var(--danger);border-radius:4px;padding:1px 6px;letter-spacing:.06em}
+.alert-why{color:var(--muted);font-size:13.5px;margin:0}
+.alert-actions{display:flex;gap:8px;flex-wrap:wrap}
+.arearow{display:grid;grid-template-columns:16px 86px 1fr 104px;align-items:center;gap:12px;padding:13px 18px}
+.arearow + .arearow{border-top:1px solid var(--line-soft)}
+.area-name{font-weight:700;font-size:14px}
+.area-evi{color:var(--muted);font-size:13px}
+.spark{width:96px;height:24px;justify-self:end}
+.spark polyline{fill:none;stroke:var(--faint);stroke-width:1.6}
+.spark.warn polyline{stroke:var(--warn)}
+.spark.danger polyline{stroke:var(--danger)}
+.todo{display:flex;align-items:center;gap:12px;padding:12px 18px;flex-wrap:wrap}
+.todo + .todo{border-top:1px solid var(--line-soft)}
+.todo .box{width:16px;height:16px;border:1.5px solid var(--faint);border-radius:4px;flex:none}
+.todo .tt{flex:1;font-weight:600;font-size:14px;min-width:180px}
+.assign{font-size:12px;color:var(--muted);text-align:right}
+.week{display:flex;align-items:center;gap:16px;padding:14px 18px;flex-wrap:wrap}
+.weekdots{display:flex;gap:12px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:var(--faint)}
+.wd .dot{width:11px;height:11px}
+.week-note{margin-left:auto;color:var(--muted);font-size:13px}
+
+/* ---------- view B : outside vs inside ---------- */
+.ovi-grid{display:grid;grid-template-columns:1fr 64px 1fr;gap:14px 0;align-items:stretch}
+.gc1{grid-column:1}.gc2{grid-column:2}.gc3{grid-column:3}
+.gr1{grid-row:1}.gr2{grid-row:2}.gr3{grid-row:3}.gr4{grid-row:4}.gr5{grid-row:5}
+.colhead{padding:0 2px 2px}
+.colhead h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
+.colhead p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.ovi-card{padding:16px 18px;display:flex;flex-direction:column;gap:8px;height:100%}
+.ovi-card.hot{border-left:4px solid var(--danger)}
+.ovi-top{display:flex;align-items:center;gap:9px}
+.ovi-name{font-weight:700;font-size:14px;flex:1}
+.big{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.big .sep{color:var(--faint);font-weight:400}
+.ovi-sub{color:var(--muted);font-size:12.5px}
+.ovi-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.ministats{display:flex;gap:18px;flex-wrap:wrap}
+.ms{display:flex;flex-direction:column;gap:1px}
+.ms .k{font-size:11px;color:var(--faint)}
+.ms .v{font-weight:700;font-size:15px}
+.ms .v.warn-t{color:var(--warn)}
+.rx{margin-top:auto;border-top:1px dashed var(--line);padding-top:10px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.rx .btn{margin-left:auto}
+.bandbar{position:relative;height:8px;border-radius:4px;background:#EFEBE0;margin:4px 0 2px}
+.bandbar .band{position:absolute;left:18%;right:10%;top:0;bottom:0;background:var(--ok-bg);border-radius:4px}
+.bandbar .tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);left:58%;border-radius:1px}
+.wallseg{position:relative}
+.wallseg::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-14px;bottom:-14px;width:16px;background:repeating-linear-gradient(45deg,#E1DCCB 0 5px,#ECE7D8 5px 10px)}
+.wallseg.first::before{top:0;border-radius:8px 8px 0 0}
+.wallseg.last::before{bottom:0;border-radius:0 0 8px 8px}
+.crackwrap{position:absolute;inset:0;display:grid;place-items:center;z-index:2}
+.crackwrap svg{width:22px;height:64px;overflow:visible}
+.crackwrap path{stroke:var(--danger);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.crackwrap path{animation:none}}
+.linkno{width:18px;height:18px;border-radius:50%;background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center;flex:none}
+.crackwrap .linkno{position:absolute;top:calc(50% + 38px);left:50%;transform:translateX(-50%)}
+.emptycard{border-style:dashed;box-shadow:none;background:repeating-linear-gradient(45deg,#FCFBF8 0 6px,#F4F1E9 6px 12px);align-items:center;justify-content:center;text-align:center;gap:6px}
+.emptycard .lk{font-size:20px}
+.crosszone{grid-column:1 / -1;margin-top:8px;border-left:4px solid var(--danger);padding:16px 20px}
+.cz-label{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cz-item{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cz-body{flex:1;min-width:240px}
+.cz-title{font-weight:700;font-size:15px}
+.cz-sub{color:var(--muted);font-size:13px;margin-top:2px}
+.cz-empty{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);color:var(--faint);font-size:12.5px}
+
+/* ---------- view C : risk map ---------- */
+.prio{display:flex;align-items:center;gap:14px;padding:14px 18px;flex-wrap:wrap}
+.prio-cap{font-weight:700;font-size:14px}
+.rank{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px}
+.rank .n{width:19px;height:19px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.prio-note{margin-left:auto;color:var(--faint);font-size:12px}
+.map-grid{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;align-items:stretch;margin-top:14px}
+.stage{display:flex;flex-direction:column;overflow:hidden;border-top:3px solid var(--line)}
+.stage.ext{border-top-color:var(--ext)}
+.stage.cnt{border-top-color:var(--cnt)}
+.stage.int{border-top-color:var(--int)}
+.stage-head{padding:14px 16px 12px;border-bottom:1px solid var(--line-soft);display:flex;align-items:flex-start;gap:10px}
+.stage-head > div{flex:1}
+.stage-title{font-weight:800;font-size:15px}
+.stage-desc{color:var(--muted);font-size:12px;margin-top:1px}
+.ind{display:flex;align-items:center;gap:9px;padding:10px 16px;font-size:13.5px}
+.ind + .ind{border-top:1px solid var(--line-soft)}
+.ind .lbl{flex:1}
+.ind .val{font-family:'JetBrains Mono',monospace;font-feature-settings:'tnum';font-weight:600;font-size:13px}
+.blind{margin:10px 12px 4px;border:1.5px dashed #C9C2B2;border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--muted);background:repeating-linear-gradient(45deg,#FBFAF6 0 6px,#F3F0E7 6px 12px);display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+.stage-foot{margin-top:auto;border-top:1px solid var(--line-soft);padding:11px 16px;display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.covbar{flex:1;min-width:50px;height:6px;border-radius:3px;background:#EFEBE0;overflow:hidden}
+.covbar i{display:block;height:100%;background:var(--ok)}
+.covbar.warn i{background:var(--warn)}
+.maparrow{display:grid;place-items:center;color:var(--faint)}
+.maparrow svg{width:20px;height:20px}
+.prodchip{font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px;background:var(--brand-soft);color:var(--brand);white-space:nowrap}
+.prodchip.off{background:#F0EDE5;color:var(--muted);border:1px dashed #CFC8B8}
+.path-card{padding:16px 18px}
+.path-card + .path-card{margin-top:10px}
+.path-title{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;margin-bottom:11px;flex-wrap:wrap}
+.chain{display:flex;flex-wrap:wrap;gap:8px;row-gap:10px;align-items:center}
+.node{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;font-size:13px;font-weight:600;border-left-width:3px;line-height:1.35}
+.node small{display:block;font-weight:500;font-size:10.5px;color:var(--faint);letter-spacing:.03em}
+.node.ext{border-left-color:var(--ext)}
+.node.cnt{border-left-color:var(--cnt)}
+.node.int{border-left-color:var(--int)}
+.node.hot{background:var(--danger-bg);border-color:#E5B8B1;color:#7C241B}
+.node.hot small{color:#B08078}
+.node.open{background:var(--danger);border-color:var(--danger);color:#fff}
+.node.open small{color:rgba(255,255,255,.75)}
+.arr{color:var(--faint);font-family:'JetBrains Mono',monospace;font-size:13px}
+.cut{display:inline-flex;gap:6px;align-items:center;border:1.5px dashed var(--ok);color:var(--ok);border-radius:9px;padding:6px 11px;font-size:13px;font-weight:700;background:var(--ok-bg)}
+.path-foot{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.path-foot .btn{margin-left:auto}
+.path-foot .btn + .btn{margin-left:0}
+.pathnote{color:var(--faint);font-size:12.5px;margin:10px 2px 0}
+.act{display:flex;align-items:center;gap:12px;padding:12px 18px;flex-wrap:wrap}
+.act + .act{border-top:1px solid var(--line-soft)}
+.act .num{width:22px;height:22px;border-radius:7px;background:var(--ink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.act .txt{flex:1;font-weight:600;font-size:14px;min-width:200px}
+.act .txt small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:1px}
+.journey{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:2px}
+.jseg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.jseg h4{margin:0 0 1px;font-size:13.5px}
+.jseg p{margin:0;font-size:12px;color:var(--muted)}
+.jbar{display:block;height:6px;border-radius:3px;background:#EFEBE0;margin-top:9px;overflow:hidden}
+.jbar i{display:block;height:100%}
+.jseg.on .jbar i{background:var(--ok);width:100%}
+.jseg.part .jbar i{background:var(--warn);width:75%}
+.jseg.offseg{border-style:dashed;background:repeating-linear-gradient(45deg,#FCFBF8 0 6px,#F4F1E9 6px 12px)}
+.jseg.offseg .jbar i{width:0}
+.jstat{display:block;font-size:11.5px;font-weight:700;margin-top:6px;color:var(--muted)}
+.jstat.ok-t{color:var(--ok)}
+.jstat.warn-t{color:var(--warn)}
+
+/* ---------- v2 additions ---------- */
+.chain.mini{gap:6px;row-gap:8px}
+.chain.mini .node{padding:4px 9px;font-size:12px;border-radius:8px}
+.chain.mini .arr{font-size:12px}
+.tag.ok{color:var(--ok);background:var(--ok-bg)}
+.alertcard.ask{border-left-color:var(--brand)}
+.yearspark{width:100%;height:26px}
+.yearspark polyline{fill:none;stroke:var(--faint);stroke-width:1.4}
+
+/* ---------- footer, toast ---------- */
+.foot{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--faint);font-size:12px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;font-size:13px;padding:9px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* ---------- responsive ---------- */
+@media (max-width:920px){
+  .topbar-in{height:auto;padding:10px 0;flex-wrap:wrap;gap:10px}
+  .switch{order:3;width:100%;margin-left:0}
+  .switch button{flex:1;justify-content:center}
+  .switch button .kbd{display:none}
+  .brand small{display:none}
+  .brief-head{flex-direction:column;align-items:flex-start;gap:6px}
+  .headline p{font-size:17.5px}
+  .arearow{grid-template-columns:14px 76px 1fr}
+  .arearow .spark{display:none}
+  .ovi-grid{grid-template-columns:1fr}
+  .ovi-grid > *{grid-column:1 !important;grid-row:auto !important}
+  .wallseg{display:none}
+  .crosszone{order:-1;margin-top:0}
+  .map-grid{grid-template-columns:1fr}
+  .maparrow{transform:rotate(90deg);height:34px}
+  .journey{grid-template-columns:1fr}
+  .prio-note{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand"><span class="mark">한</span>한눈보안 <small>CEO 보안 대시보드 프로토타입</small></div>
+    <nav class="switch" aria-label="레이아웃 전환">
+      <button type="button" data-view="brief" class="on">안 2 아침 브리핑 <span class="kbd">1</span></button>
+      <button type="button" data-view="wall">안 3 안과 밖 <span class="kbd">2</span></button>
+      <button type="button" data-view="map">안 6 리스크 지도 <span class="kbd">3</span></button>
+    </nav>
+    <div class="topdate mono">2026-07-09 (목)</div>
+  </div>
+</header>
+
+<div class="scenario" id="scenario">
+  <div class="scenario-in wrap">
+    <span class="sc-tag">시연 시나리오 v2</span>
+    <span>다크웹 노출 계정이 퇴사자 계정으로 확인(24시간 내 메일 5건 발송), 요주의 인원 1명 이벤트 12건 누적, 새 메일 상대 3곳, 인증서 D-14, DLP 81/90, 백신 90/90</span>
+    <button type="button" class="sc-close" id="scClose" aria-label="닫기">&times;</button>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- ================= 안 2 : 아침 브리핑 ================= -->
+<section id="view-brief" class="view active">
+  <div class="brief-head">
+    <div>
+      <h2 class="v-title">오늘의 보안 브리핑</h2>
+      <p class="v-sub">매일 오전 8시 30분, 카카오 알림톡과 함께 발송됩니다</p>
+    </div>
+    <div class="sentbadge mono">7월 9일 (목) 08:30 발송됨</div>
+  </div>
+
+  <div class="card headline">
+    <p class="serif">긴급 2건: 다크웹에 노출된 계정이 퇴사자 계정으로 확인되었고, 지난 24시간 동안 이 계정에서 메일 5건이 발송되었습니다. 요주의 인원 1명은 USB 반출 시도 12건 직후 외부로 첨부 메일을 발송해 조사가 필요합니다.</p>
+    <div class="closure"><span class="ck">&#10003;</span><span>어제 지시하신 건: 백신 미설치 PC 1대, 어제 오후 설치 완료되었습니다. 백신 설치율 100%가 되었습니다.</span></div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-label">지금 확인이 필요한 것 <span class="count">4</span></div>
+
+    <div class="card alertcard danger">
+      <div class="alert-top"><span class="dot danger"></span><span class="alert-title">다크웹 노출 계정이 퇴사자 계정으로 확인, 발송 활동 중</span><span class="newtag">NEW</span></div>
+      <p class="alert-why">밖에 유출된 계정이 실제로 쓰이고 있다는 신호입니다. 지난 24시간 메일 5건이 이 계정에서 나갔습니다. 계정 잠금과 비밀번호 변경이 가장 급합니다.</p>
+      <div class="alert-actions">
+        <button type="button" class="btn primary">계정 잠금 지시</button>
+        <button type="button" class="btn lockbtn">상세 열람: ZeroDarkWeb Pro &#128274;</button>
+      </div>
+    </div>
+
+    <div class="card alertcard danger">
+      <div class="alert-top"><span class="dot danger"></span><span class="alert-title">요주의 인원 1명: 24시간 내 이벤트 12건 누적</span><span class="newtag">NEW</span></div>
+      <div class="chain mini">
+        <span class="node cnt hot">휴일 메일 발송<small>7/3</small></span>
+        <span class="arr">-&gt;</span>
+        <span class="node int hot">USB 반출 시도 12건<small>7/7 19:00</small></span>
+        <span class="arr">-&gt;</span>
+        <span class="node cnt hot">외부 첨부 메일 발송<small>19:05</small></span>
+      </div>
+      <p class="alert-why">반출이 막히자 경로를 바꾼 정황으로 보이며, 단정 대신 조사가 필요합니다. 실명은 보안담당자 화면에서 확인됩니다.</p>
+      <div class="alert-actions">
+        <button type="button" class="btn primary">보안담당자 조사 지시</button>
+        <button type="button" class="btn">해당 계정 발신 보류 (SpamSniper)</button>
+      </div>
+    </div>
+
+    <div class="card alertcard ask">
+      <div class="alert-top"><span class="dot warn"></span><span class="alert-title">새 메일 상대 3곳: 아는 거래처인가요?</span></div>
+      <p class="alert-why">fifan.com, directusa.com, 대한상공회의소(korcham.net)와 처음으로 메일을 주고받기 시작했습니다. 대표님이 아는 곳이면 정상, 모르는 곳이면 조사 대상입니다.</p>
+      <div class="alert-actions">
+        <button type="button" class="btn primary">세 곳 모두 아는 곳입니다</button>
+        <button type="button" class="btn">모르는 곳이 있습니다: 조사</button>
+      </div>
+    </div>
+
+    <div class="card alertcard warn">
+      <div class="alert-top"><span class="dot warn"></span><span class="alert-title">홈페이지 보안 인증서 만료 D-14</span></div>
+      <p class="alert-why">만료되면 고객 브라우저에 "안전하지 않음" 경고가 표시되어 신뢰도와 방문이 즉시 떨어집니다.</p>
+      <div class="alert-actions">
+        <button type="button" class="btn primary">담당자에게 전달</button>
+        <button type="button" class="btn">갱신 일정 잡기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-label">네 영역 상태 <span class="right-note">최근 7일</span></div>
+    <div class="card">
+      <div class="arearow">
+        <span class="dot danger"></span>
+        <span class="area-name">대외평판</span>
+        <span class="area-evi">부정 뉴스 0건 / Jobplanet <span class="mono">3.8</span> (30일 -0.2) / 다크웹 신규 <span class="mono">2건</span></span>
+        <svg class="spark danger" viewBox="0 0 96 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,15 16,14 32,15 48,13 64,14 80,12 96,5"/></svg>
+      </div>
+      <div class="arearow">
+        <span class="dot warn"></span>
+        <span class="area-name">홈페이지</span>
+        <span class="area-evi">가동 중 / 보안 인증서 만료 <span class="mono">D-14</span></span>
+        <svg class="spark warn" viewBox="0 0 96 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,18 16,17 32,16 48,14 64,12 80,10 96,8"/></svg>
+      </div>
+      <div class="arearow">
+        <span class="dot danger"></span>
+        <span class="area-name">메일</span>
+        <span class="area-evi">오늘 <span class="mono">1,240통</span> (범위 안) / 비정상 활동 <span class="mono">5건</span> / 새 상대 <span class="mono">3곳</span></span>
+        <svg class="spark danger" viewBox="0 0 96 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,14 16,15 32,13 48,14 64,13 80,11 96,6"/></svg>
+      </div>
+      <div class="arearow">
+        <span class="dot warn"></span>
+        <span class="area-name">내부 PC</span>
+        <span class="area-evi">DLP <span class="mono">81/90</span> / 백신 <span class="mono">90/90</span> / 영업2팀 USB <span class="mono">+50%</span></span>
+        <svg class="spark warn" viewBox="0 0 96 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,15 16,14 32,15 48,14 64,13 80,11 96,10"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-label">이번 주 할 일 <span class="count">5</span></div>
+    <div class="card">
+      <div class="todo"><span class="box"></span><span class="tt">퇴사자 계정 잠금, 비밀번호 변경</span><span class="tag danger">긴급</span><span class="assign">담당 미지정</span><button type="button" class="btn primary sm">전달하기</button></div>
+      <div class="todo"><span class="box"></span><span class="tt">요주의 인원 조사, 발신 보류</span><span class="tag danger">긴급</span><span class="assign">담당 미지정</span><button type="button" class="btn primary sm">전달하기</button></div>
+      <div class="todo"><span class="box"></span><span class="tt">새 메일 상대 3곳 확인</span><span class="tag warn">확인</span><span class="assign">대표 확인 필요</span><button type="button" class="btn sm">확인하기</button></div>
+      <div class="todo"><span class="box"></span><span class="tt">홈페이지 인증서 갱신 예약</span><span class="tag warn">D-14</span><span class="assign">김OO / 7월 7일 전달됨</span><button type="button" class="btn sm">리마인드</button></div>
+      <div class="todo"><span class="box"></span><span class="tt">DLP 미설치 9명 설치 검토</span><span class="tag mute">관찰</span><span class="assign">담당 미지정</span><button type="button" class="btn sm">전달하기</button></div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-label">지난 7일</div>
+    <div class="card week">
+      <div class="weekdots">
+        <span class="wd"><span class="dot ok"></span>7/3</span>
+        <span class="wd"><span class="dot ok"></span>7/4</span>
+        <span class="wd"><span class="dot ok"></span>7/5</span>
+        <span class="wd"><span class="dot ok"></span>7/6</span>
+        <span class="wd"><span class="dot warn"></span>7/7</span>
+        <span class="wd"><span class="dot warn"></span>7/8</span>
+        <span class="wd"><span class="dot danger"></span>7/9</span>
+      </div>
+      <div class="week-note">어제 대비 악화 2건: 퇴사자 계정 발송, 요주의 이벤트 누적</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 안 3 : 안과 밖 ================= -->
+<section id="view-wall" class="view">
+  <div class="brief-head">
+    <div>
+      <h2 class="v-title">회사 보안 현황: 안과 밖</h2>
+      <p class="v-sub">왼쪽은 세상이 우리를 보는 눈, 오른쪽은 우리가 지키는 것. 가운데가 회사의 벽입니다</p>
+    </div>
+    <div class="headchips"><span class="chip danger">긴급 2</span><span class="chip warn">확인 4</span></div>
+  </div>
+
+  <div class="ovi-grid">
+    <div class="colhead gc1 gr1"><h3>밖에서 본 회사</h3><p>세상이 우리를 보는 눈</p></div>
+
+    <div class="card ovi-card gc1 gr2">
+      <div class="ovi-top"><span class="dot ok"></span><span class="ovi-name">뉴스 평판</span><span class="chip ok">정상</span></div>
+      <div class="big">긍정 3 <span class="sep">/</span> 부정 0</div>
+      <div class="ovi-sub">Perplexity 특이사항 판정: 없음 / 7일 연속 특이 없음</div>
+    </div>
+
+    <div class="card ovi-card gc1 gr3">
+      <div class="ovi-top"><span class="dot ok"></span><span class="ovi-name">채용 평판</span><span class="chip warn">관찰</span></div>
+      <div class="big mono">3.8</div>
+      <div class="ovi-sub">Jobplanet, 30일 -0.2 / 최근 리뷰 키워드: 야근, 복지</div>
+    </div>
+
+    <div class="card ovi-card gc1 gr4 hot">
+      <div class="ovi-top"><span class="dot danger"></span><span class="ovi-name">다크웹 노출</span><span class="chip danger">긴급</span><span class="linkno">1</span></div>
+      <div class="big">신규 2건</div>
+      <div class="ovi-sub">유형: 계정 정보 / 그중 1건은 퇴사자 계정으로 확인 / 상세 내용은 잠겨 있습니다</div>
+      <div class="ovi-actions"><button type="button" class="btn lockbtn sm">상세 열람: ZeroDarkWeb Pro &#128274;</button></div>
+    </div>
+
+    <div class="card ovi-card gc1 gr5">
+      <div class="ovi-top"><span class="dot warn"></span><span class="ovi-name">홈페이지 관문</span><span class="chip warn">확인</span></div>
+      <div class="big">가동 중</div>
+      <div class="ovi-sub">보안 인증서 만료 <span class="mono">D-14</span></div>
+      <div class="ovi-actions"><button type="button" class="btn sm">갱신 일정 잡기</button></div>
+    </div>
+
+    <div class="wallseg gc2 gr2 first" aria-hidden="true"></div>
+    <div class="wallseg gc2 gr3" aria-hidden="true"></div>
+    <div class="wallseg gc2 gr4" aria-hidden="true">
+      <div class="crackwrap">
+        <svg viewBox="0 0 22 64"><path d="M11 0 L6 14 L15 26 L5 42 L14 54 L11 64"/></svg>
+        <span class="linkno">1</span>
+      </div>
+    </div>
+    <div class="wallseg gc2 gr5 last" aria-hidden="true"></div>
+
+    <div class="colhead gc3 gr1"><h3>안에서 지키는 회사</h3><p>우리가 지키고 있는 것</p></div>
+
+    <div class="card ovi-card gc3 gr2">
+      <div class="ovi-top"><span class="dot warn"></span><span class="ovi-name">메일 흐름 (SpamSniper)</span><span class="chip warn">비정상 5건</span></div>
+      <div class="big mono">1,240통</div>
+      <div class="bandbar"><span class="band"></span><span class="tick"></span></div>
+      <div class="ovi-sub">평소 범위 1,000~1,400 (같은 요일 4주 기준)</div>
+      <svg class="yearspark" viewBox="0 0 240 26" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,18 20,17 40,19 60,15 80,16 100,13 120,15 140,12 160,14 180,11 200,13 220,10 240,12"/></svg>
+      <div class="ovi-sub">지난 1년 송수신 추이 / 주요 상대: LG전자, KISA, 삼성전자</div>
+      <div class="ovi-sub">새 상대 3곳: fifan.com, directusa.com, 대한상공회의소(korcham.net) <span class="tag warn">확인 필요</span></div>
+    </div>
+
+    <div class="card ovi-card gc3 gr3 hot">
+      <div class="ovi-top"><span class="dot danger"></span><span class="ovi-name">요주의 인원</span><span class="chip danger">긴급 1건</span></div>
+      <div class="chain mini">
+        <span class="node cnt hot">휴일 메일<small>7/3</small></span>
+        <span class="arr">-&gt;</span>
+        <span class="node int hot">USB 시도 12건<small>7/7 19:00</small></span>
+        <span class="arr">-&gt;</span>
+        <span class="node cnt hot">외부 첨부 메일<small>19:05</small></span>
+      </div>
+      <div class="ovi-sub">같은 인원의 메일, PC 이벤트 12건 누적 / 실명은 보안담당자 권한에서만 표시됩니다</div>
+      <div class="ovi-actions"><button type="button" class="btn primary sm">보안담당자 조사 지시</button></div>
+    </div>
+
+    <div class="card ovi-card gc3 gr4 hot">
+      <div class="ovi-top"><span class="dot danger"></span><span class="ovi-name">퇴사자 계정 활동</span><span class="chip danger">긴급</span><span class="linkno">1</span></div>
+      <div class="big">메일 5건 발송</div>
+      <div class="ovi-sub">퇴사자 계정 <span class="mono">w***@jiran.com</span> 에서 지난 24시간 발송 / 다크웹 노출 계정과 동일</div>
+      <div class="ovi-actions"><button type="button" class="btn primary sm">계정 잠금 지시</button></div>
+    </div>
+
+    <div class="card ovi-card gc3 gr5">
+      <div class="ovi-top"><span class="dot warn"></span><span class="ovi-name">내부 PC 방어 (OfficeKeeper)</span><span class="chip warn">확인</span></div>
+      <div class="ministats">
+        <span class="ms"><span class="k">백신</span><span class="v mono">90/90</span></span>
+        <span class="ms"><span class="k">DLP</span><span class="v mono warn-t">81/90</span></span>
+        <span class="ms"><span class="k">기기</span><span class="v mono">100대</span></span>
+      </div>
+      <div class="ovi-sub">영업2팀 USB +50% (10 -&gt; 15건) <span class="tag warn">확인</span></div>
+      <div class="ovi-sub">연구개발부 파일 반출 +20%: 배포 일정 일치 <span class="tag ok">정상 추정</span></div>
+      <div class="rx"><span>처방: 미설치 9명에 OfficeKeeper 설치</span><button type="button" class="btn sm">설치 견적</button></div>
+    </div>
+
+    <div class="card crosszone">
+      <div class="cz-label">벽을 넘은 신호 <span class="count">1</span></div>
+      <div class="cz-item">
+        <span class="linkno">1</span>
+        <div class="cz-body">
+          <div class="cz-title">다크웹 노출 계정 = 퇴사자 계정, 지난 24시간 메일 5건 발송</div>
+          <div class="cz-sub">밖의 노출과 안의 발신 활동이 같은 계정에서 관측되었습니다. 계정 잠금과 비밀번호 변경을 권고합니다.</div>
+        </div>
+        <button type="button" class="btn primary">계정 잠금 지시</button>
+      </div>
+      <div class="cz-empty">그 외 이번 주 벽을 관통한 신호는 없습니다</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 안 6 : 리스크 지도 ================= -->
+<section id="view-map" class="view">
+  <div class="brief-head">
+    <div>
+      <h2 class="v-title">회사 리스크 지도</h2>
+      <p class="v-sub">위험이 지나가는 길을 따라 봅니다: 밖에서 새고, 문을 지나, 안에서 나갑니다</p>
+    </div>
+    <div class="sentbadge mono">주간 리포트 / 7월 2주차</div>
+  </div>
+
+  <div class="card prio">
+    <span class="prio-cap">지금 가장 큰 위험</span>
+    <span class="rank"><span class="n">1</span>접점(관문)</span>
+    <span class="rank"><span class="n">2</span>내부 반출</span>
+    <span class="rank"><span class="n">3</span>외부 노출</span>
+    <span class="prio-note">단계별 최고 심각도 순, 동률이면 발화 신호 수와 자산 근접도로 판정. 이번 주는 관문에서 가장 많은 신호가 발화했습니다</span>
+  </div>
+
+  <div class="map-grid">
+    <div class="card stage ext">
+      <div class="stage-head">
+        <div><div class="stage-title">외부 노출 위험</div><div class="stage-desc">회사 정보가 밖에 얼마나 새어 있나</div></div>
+        <span class="chip danger">긴급</span>
+      </div>
+      <div class="ind"><span class="dot ok"></span><span class="lbl">부정 뉴스</span><span class="val">0건</span></div>
+      <div class="ind"><span class="dot warn"></span><span class="lbl">채용 평판 (30일)</span><span class="val">3.8 (-0.2)</span></div>
+      <div class="ind"><span class="dot danger"></span><span class="lbl">다크웹 신규 노출</span><span class="val">2건</span></div>
+      <div class="stage-foot"><span class="prodchip">ZeroDarkWeb</span><span>Basic 연결됨</span><span class="covbar"><i style="width:100%"></i></span></div>
+    </div>
+
+    <div class="maparrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <div class="card stage cnt">
+      <div class="stage-head">
+        <div><div class="stage-title">접점(관문) 위험</div><div class="stage-desc">밖과 안이 만나는 문: 홈페이지와 메일</div></div>
+        <span class="chip danger">긴급</span>
+      </div>
+      <div class="ind"><span class="dot danger"></span><span class="lbl">퇴사자 계정 메일 발송</span><span class="val">5건</span></div>
+      <div class="ind"><span class="dot warn"></span><span class="lbl">발신 패턴 이상 (묶음)</span><span class="val">3건</span></div>
+      <div class="ind"><span class="dot warn"></span><span class="lbl">새 메일 상대</span><span class="val">3곳</span></div>
+      <div class="ind"><span class="dot warn"></span><span class="lbl">보안 인증서</span><span class="val">D-14</span></div>
+      <div class="ind"><span class="dot ok"></span><span class="lbl">홈페이지 / 메일량</span><span class="val">정상</span></div>
+      <div class="stage-foot"><span class="prodchip">SpamSniper</span><span>연결됨</span><span class="covbar"><i style="width:100%"></i></span></div>
+    </div>
+
+    <div class="maparrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <div class="card stage int">
+      <div class="stage-head">
+        <div><div class="stage-title">내부 반출 위험</div><div class="stage-desc">안에 있는 것이 밖으로 나가는 길</div></div>
+        <span class="chip danger">긴급</span>
+      </div>
+      <div class="ind"><span class="dot danger"></span><span class="lbl">요주의 인원 (12건 누적)</span><span class="val">1명</span></div>
+      <div class="ind"><span class="dot warn"></span><span class="lbl">영업2팀 USB</span><span class="val">+50%</span></div>
+      <div class="ind"><span class="dot ok"></span><span class="lbl">연구개발부 반출 +20%</span><span class="val">정상 추정</span></div>
+      <div class="ind"><span class="dot warn"></span><span class="lbl">DLP 설치 (직원 기준)</span><span class="val">81/90</span></div>
+      <div class="ind"><span class="dot ok"></span><span class="lbl">백신</span><span class="val">90/90</span></div>
+      <div class="blind"><span>&#128274;</span><span>DLP 미설치 9명 구간: 이 인원의 USB, 파일 반출은 현재 보이지 않습니다</span></div>
+      <div class="stage-foot"><span class="prodchip">OfficeKeeper</span><span>부분 적용</span><span class="covbar warn"><i style="width:90%"></i></span></div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-label">이번 주 위험 경로 <span class="count">2</span></div>
+
+    <div class="card path-card">
+      <div class="path-title">경로 1: 계정 침입 <span class="chip danger">진행 중</span></div>
+      <div class="chain">
+        <span class="node ext hot">다크웹 계정 노출<small>밖</small></span>
+        <span class="arr">-&gt;</span>
+        <span class="node cnt hot">퇴사자 계정, 도메인 일치<small>관문</small></span>
+        <span class="arr">-&gt;</span>
+        <span class="node cnt hot">24시간 내 메일 5건 발송<small>관문</small></span>
+        <span class="arr">-&gt;</span>
+        <span class="cut">차단 지점: 계정 잠금 + 비밀번호 변경</span>
+      </div>
+      <div class="path-foot"><span>노출된 계정이 실제로 쓰이고 있습니다. 계정을 잠그면 이 경로 전체가 끊깁니다</span><button type="button" class="btn primary sm">계정 잠금 지시</button></div>
+    </div>
+
+    <div class="card path-card">
+      <div class="path-title">경로 2: 내부 반출 <span class="chip danger">출구 통과</span></div>
+      <div class="chain">
+        <span class="node cnt hot">휴일 메일 발송<small>관문, 7/3</small></span>
+        <span class="arr">-&gt;</span>
+        <span class="node int hot">USB 반출 시도 12건<small>안, 7/7 19:00</small></span>
+        <span class="arr">-&gt;</span>
+        <span class="node open">외부 첨부 메일 발송<small>관문 통과, 19:05</small></span>
+      </div>
+      <div class="path-foot"><span>USB가 막히자 5분 뒤 메일로 경로를 바꾼 정황입니다. 발신 보류와 조사, 두 지점에서 대응합니다</span><button type="button" class="btn primary sm">발신 보류 (SpamSniper)</button><button type="button" class="btn sm">조사 지시</button></div>
+    </div>
+
+    <p class="pathnote">완결된 경로가 없는 주에는 이 자리에 "이번 주 끊긴 경로"를 표시해 방어 성과를 보여줍니다.</p>
+  </div>
+
+  <div class="sect">
+    <div class="sect-label">권장 대응 <span class="right-note">각 경로의 가장 싼 차단 지점부터</span></div>
+    <div class="card">
+      <div class="act"><span class="num">1</span><span class="txt">퇴사자 계정 잠금, 비밀번호 변경<small>경로 1 차단, 즉시 가능</small></span><button type="button" class="btn primary sm">전달하기</button></div>
+      <div class="act"><span class="num">2</span><span class="txt">요주의 인원 조사, 발신 보류<small>경로 2 대응</small></span><span class="prodchip">SpamSniper</span><button type="button" class="btn sm">정책 적용</button></div>
+      <div class="act"><span class="num">3</span><span class="txt">DLP 미설치 9명 설치<small>내부 사각 해소</small></span><span class="prodchip">OfficeKeeper</span><button type="button" class="btn sm">설치 견적</button></div>
+      <div class="act"><span class="num">4</span><span class="txt">새 메일 상대 3곳 확인<small>접점 신규 신호, 대표 확인</small></span><button type="button" class="btn sm">확인하기</button></div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-label">보안 여정</div>
+    <div class="journey">
+      <div class="jseg on"><h4>ZeroDarkWeb</h4><p>밖: 새어 나간 흔적 확인</p><span class="jbar"><i></i></span><span class="jstat ok-t">연결됨 (Basic)</span></div>
+      <div class="jseg on"><h4>SpamSniper</h4><p>문: 메일 기반 이상행위 탐지</p><span class="jbar"><i></i></span><span class="jstat ok-t">연결됨</span></div>
+      <div class="jseg part"><h4>OfficeKeeper</h4><p>안: PC, USB, 파일 반출 통제</p><span class="jbar"><i style="width:90%"></i></span><span class="jstat warn-t">부분 적용 (81/90)</span></div>
+    </div>
+    <p class="pathnote">세 제품이 하나의 경로를 나눠 지킵니다. 지금 비어 있는 구간: DLP 미설치 9명. 이 구간의 반출은 지도에 나타나지 않습니다.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot"><div class="wrap">프로토타입 v0.2, 시연 데이터 기준 2026-07-09. 개인 계정은 마스킹되며, 실명과 원본 로그는 보안담당자 권한 화면에서 확인합니다.</div></footer>
+
+<div class="toast" id="toast">프로토타입: 이 동작은 아직 연결되지 않았습니다</div>
+
+<script>
+(function(){
+  var tabs=document.querySelectorAll('.switch button');
+  var views={brief:document.getElementById('view-brief'),wall:document.getElementById('view-wall'),map:document.getElementById('view-map')};
+  function show(id){
+    for(var k in views){views[k].classList.toggle('active',k===id);}
+    tabs.forEach(function(b){b.classList.toggle('on',b.dataset.view===id);});
+    window.scrollTo(0,0);
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.view);});});
+  document.addEventListener('keydown',function(e){
+    var t=e.target.tagName;
+    if(t==='INPUT'||t==='TEXTAREA')return;
+    if(e.key==='1'){show('brief');}else if(e.key==='2'){show('wall');}else if(e.key==='3'){show('map');}
+  });
+  var toast=document.getElementById('toast');var tm=null;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.btn');
+    if(!b)return;
+    toast.classList.add('show');
+    clearTimeout(tm);
+    tm=setTimeout(function(){toast.classList.remove('show');},1600);
+  });
+  var sc=document.getElementById('scClose');
+  if(sc){sc.addEventListener('click',function(){document.getElementById('scenario').style.display='none';});}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한눈보안 | CEO 보안 대시보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F4EF; --surface:#FFFFFF; --ink:#1D2126; --muted:#6E7480; --faint:#9AA0AB;
+  --line:#E6E1D6; --line-soft:#EFEBE1;
+  --brand:#16324F; --brand-soft:#E8EEF5;
+  --ok:#177E54; --ok-bg:#E7F3ED;
+  --warn:#A8720F; --warn-bg:#FAF1DE;
+  --danger:#B3362A; --danger-bg:#F9E9E6;
+  --lockc:#4A5568;
+  --ext:#3E5C8A; --cnt:#8A6A2E; --int:#7C4258;
+  --radius:8px;
+  --shadow:0 1px 2px rgba(29,33,38,.04), 0 8px 24px rgba(29,33,38,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.mono{font-family:'JetBrains Mono','SF Mono',ui-monospace,monospace;font-feature-settings:'tnum';letter-spacing:-.01em}
+.serif{font-family:'Noto Serif KR',serif}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(246,244,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
+.brand .mark{width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.brand small{font-weight:500;color:var(--muted);font-size:12px}
+.switch{display:flex;background:#ECE8DE;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;margin-left:auto}
+.switch button{appearance:none;border:0;background:transparent;padding:7px 13px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.switch button .kbd{font-family:'JetBrains Mono',monospace;font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 4px;background:#fff;color:var(--faint)}
+.switch button.on{background:var(--brand);color:#fff}
+.switch button.on .kbd{border-color:rgba(255,255,255,.35);background:transparent;color:rgba(255,255,255,.75)}
+.topdate{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+
+/* ---------- common ---------- */
+.view{display:none;padding:26px 0 72px;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+.brief-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+.v-title{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.v-sub{margin:3px 0 0;color:var(--muted);font-size:13px}
+.sentbadge{font-size:12px;color:var(--muted)}
+.headchips{display:flex;gap:6px}
+.sect{margin-top:26px}
+.sect-label{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font-size:11px}
+.right-note{margin-left:auto;font-weight:500;color:var(--faint);letter-spacing:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.dot.ok{background:var(--ok)}
+.dot.warn{background:var(--warn)}
+.dot.danger{background:var(--danger);box-shadow:0 0 0 3px var(--danger-bg)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.chip.ok{color:var(--ok);background:var(--ok-bg)}
+.chip.warn{color:var(--warn);background:var(--warn-bg)}
+.chip.danger{color:var(--danger);background:var(--danger-bg)}
+.chip.lock{color:var(--lockc);background:#EEF0F3}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);transition:border-color .15s,color .15s}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#0F2438}
+.btn.lockbtn{border-style:dashed;color:var(--brand)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.tag{font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.tag.danger{color:var(--danger);background:var(--danger-bg)}
+.tag.warn{color:var(--warn);background:var(--warn-bg)}
+.tag.mute{color:var(--muted);background:#F0EDE5}
+
+/* ---------- view A : briefing ---------- */
+.headline{padding:26px 28px;border-left:4px solid var(--danger)}
+.headline p{font-size:20px;line-height:1.65;font-weight:600;margin:0;letter-spacing:-.01em}
+.closure{margin-top:16px;padding-top:13px;border-top:1px dashed var(--line);color:var(--muted);font-size:13px;display:flex;gap:8px;align-items:baseline}
+.closure .ck{color:var(--ok);font-weight:800}
+.alertcard{padding:17px 20px;display:flex;flex-direction:column;gap:9px;border-left:4px solid transparent}
+.alertcard + .alertcard{margin-top:10px}
+.alertcard.danger{border-left-color:var(--danger)}
+.alertcard.warn{border-left-color:var(--warn)}
+.alert-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.alert-title{font-weight:700;font-size:15px}
+.newtag{font-size:10px;font-weight:800;color:#fff;background:var(--danger);border-radius:4px;padding:1px 6px;letter-spacing:.06em}
+.alert-why{color:var(--muted);font-size:13.5px;margin:0}
+.alert-actions{display:flex;gap:8px;flex-wrap:wrap}
+.arearow{display:grid;grid-template-columns:16px 86px 1fr 104px;align-items:center;gap:12px;padding:13px 18px}
+.arearow + .arearow{border-top:1px solid var(--line-soft)}
+.area-name{font-weight:700;font-size:14px}
+.area-evi{color:var(--muted);font-size:13px}
+.spark{width:96px;height:24px;justify-self:end}
+.spark polyline{fill:none;stroke:var(--faint);stroke-width:1.6}
+.spark.warn polyline{stroke:var(--warn)}
+.spark.danger polyline{stroke:var(--danger)}
+.todo{display:flex;align-items:center;gap:12px;padding:12px 18px;flex-wrap:wrap}
+.todo + .todo{border-top:1px solid var(--line-soft)}
+.todo .box{width:16px;height:16px;border:1.5px solid var(--faint);border-radius:4px;flex:none}
+.todo .tt{flex:1;font-weight:600;font-size:14px;min-width:180px}
+.assign{font-size:12px;color:var(--muted);text-align:right}
+.week{display:flex;align-items:center;gap:16px;padding:14px 18px;flex-wrap:wrap}
+.weekdots{display:flex;gap:12px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:var(--faint)}
+.wd .dot{width:11px;height:11px}
+.week-note{margin-left:auto;color:var(--muted);font-size:13px}
+
+/* ---------- view B : outside vs inside ---------- */
+.ovi-grid{display:grid;grid-template-columns:1fr 64px 1fr;gap:14px 0;align-items:stretch}
+.gc1{grid-column:1}.gc2{grid-column:2}.gc3{grid-column:3}
+.gr1{grid-row:1}.gr2{grid-row:2}.gr3{grid-row:3}.gr4{grid-row:4}.gr5{grid-row:5}
+.colhead{padding:0 2px 2px}
+.colhead h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
+.colhead p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.ovi-card{padding:16px 18px;display:flex;flex-direction:column;gap:8px;height:100%}
+.ovi-card.hot{border-left:4px solid var(--danger)}
+.ovi-top{display:flex;align-items:center;gap:9px}
+.ovi-name{font-weight:700;font-size:14px;flex:1}
+.big{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.big .sep{color:var(--faint);font-weight:400}
+.ovi-sub{color:var(--muted);font-size:12.5px}
+.ovi-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.ministats{display:flex;gap:18px;flex-wrap:wrap}
+.ms{display:flex;flex-direction:column;gap:1px}
+.ms .k{font-size:11px;color:var(--faint)}
+.ms .v{font-weight:700;font-size:15px}
+.ms .v.warn-t{color:var(--warn)}
+.rx{margin-top:auto;border-top:1px dashed var(--line);padding-top:10px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.rx .btn{margin-left:auto}
+.bandbar{position:relative;height:8px;border-radius:4px;background:#EFEBE0;margin:4px 0 2px}
+.bandbar .band{position:absolute;left:18%;right:10%;top:0;bottom:0;background:var(--ok-bg);border-radius:4px}
+.bandbar .tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);left:58%;border-radius:1px}
+.wallseg{position:relative}
+.wallseg::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-14px;bottom:-14px;width:16px;background:repeating-linear-gradient(45deg,#E1DCCB 0 5px,#ECE7D8 5px 10px)}
+.wallseg.first::before{top:0;border-radius:8px 8px 0 0}
+.wallseg.last::before{bottom:0;border-radius:0 0 8px 8px}
+.crackwrap{position:absolute;inset:0;display:grid;place-items:center;z-index:2}
+.crackwrap svg{width:22px;height:64px;overflow:visible}
+.crackwrap path{stroke:var(--danger);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.crackwrap path{animation:none}}
+.linkno{width:18px;height:18px;border-radius:50%;background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center;flex:none}
+.crackwrap .linkno{position:absolute;top:calc(50% + 38px);left:50%;transform:translateX(-50%)}
+.emptycard{border-style:dashed;box-shadow:none;background:repeating-linear-gradient(45deg,#FCFBF8 0 6px,#F4F1E9 6px 12px);align-items:center;justify-content:center;text-align:center;gap:6px}
+.emptycard .lk{font-size:20px}
+.crosszone{grid-column:1 / -1;margin-top:8px;border-left:4px solid var(--danger);padding:16px 20px}
+.cz-label{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cz-item{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cz-body{flex:1;min-width:240px}
+.cz-title{font-weight:700;font-size:15px}
+.cz-sub{color:var(--muted);font-size:13px;margin-top:2px}
+.cz-empty{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);color:var(--faint);font-size:12.5px}
+
+/* ---------- view C : risk map ---------- */
+.prio{display:flex;align-items:center;gap:14px;padding:14px 18px;flex-wrap:wrap}
+.prio-cap{font-weight:700;font-size:14px}
+.rank{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px}
+.rank .n{width:19px;height:19px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.prio-note{margin-left:auto;color:var(--faint);font-size:12px}
+.map-grid{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;align-items:stretch;margin-top:14px}
+.stage{display:flex;flex-direction:column;overflow:hidden;border-top:3px solid var(--line)}
+.stage.ext{border-top-color:var(--ext)}
+.stage.cnt{border-top-color:var(--cnt)}
+.stage.int{border-top-color:var(--int)}
+.stage-head{padding:14px 16px 12px;border-bottom:1px solid var(--line-soft);display:flex;align-items:flex-start;gap:10px}
+.stage-head > div{flex:1}
+.stage-title{font-weight:800;font-size:15px}
+.stage-desc{color:var(--muted);font-size:12px;margin-top:1px}
+.ind{display:flex;align-items:center;gap:9px;padding:10px 16px;font-size:13.5px}
+.ind + .ind{border-top:1px solid var(--line-soft)}
+.ind .lbl{flex:1}
+.ind .val{font-family:'JetBrains Mono',monospace;font-feature-settings:'tnum';font-weight:600;font-size:13px}
+.blind{margin:10px 12px 4px;border:1.5px dashed #C9C2B2;border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--muted);background:repeating-linear-gradient(45deg,#FBFAF6 0 6px,#F3F0E7 6px 12px);display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+.stage-foot{margin-top:auto;border-top:1px solid var(--line-soft);padding:11px 16px;display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.covbar{flex:1;min-width:50px;height:6px;border-radius:3px;background:#EFEBE0;overflow:hidden}
+.covbar i{display:block;height:100%;background:var(--ok)}
+.covbar.warn i{background:var(--warn)}
+.maparrow{display:grid;place-items:center;color:var(--faint)}
+.maparrow svg{width:20px;height:20px}
+.prodchip{font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px;background:var(--brand-soft);color:var(--brand);white-space:nowrap}
+.prodchip.off{background:#F0EDE5;color:var(--muted);border:1px dashed #CFC8B8}
+.path-card{padding:16px 18px}
+.path-card + .path-card{margin-top:10px}
+.path-title{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;margin-bottom:11px;flex-wrap:wrap}
+.chain{display:flex;flex-wrap:wrap;gap:8px;row-gap:10px;align-items:center}
+.node{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;font-size:13px;font-weight:600;border-left-width:3px;line-height:1.35}
+.node small{display:block;font-weight:500;font-size:10.5px;color:var(--faint);letter-spacing:.03em}
+.node.ext{border-left-color:var(--ext)}
+.node.cnt{border-left-color:var(--cnt)}
+.node.int{border-left-color:var(--int)}
+.node.hot{background:var(--danger-bg);border-color:#E5B8B1;color:#7C241B}
+.node.hot small{color:#B08078}
+.node.open{background:var(--danger);border-color:var(--danger);color:#fff}
+.node.open small{color:rgba(255,255,255,.75)}
+.arr{color:var(--faint);font-family:'JetBrains Mono',monospace;font-size:13px}
+.cut{display:inline-flex;gap:6px;align-items:center;border:1.5px dashed var(--ok);color:var(--ok);border-radius:9px;padding:6px 11px;font-size:13px;font-weight:700;background:var(--ok-bg)}
+.path-foot{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.path-foot .btn{margin-left:auto}
+.path-foot .btn + .btn{margin-left:0}
+.pathnote{color:var(--faint);font-size:12.5px;margin:10px 2px 0}
+.act{display:flex;align-items:center;gap:12px;padding:12px 18px;flex-wrap:wrap}
+.act + .act{border-top:1px solid var(--line-soft)}
+.act .num{width:22px;height:22px;border-radius:7px;background:var(--ink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.act .txt{flex:1;font-weight:600;font-size:14px;min-width:200px}
+.act .txt small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:1px}
+.journey{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:2px}
+.jseg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.jseg h4{margin:0 0 1px;font-size:13.5px}
+.jseg p{margin:0;font-size:12px;color:var(--muted)}
+.jbar{display:block;height:6px;border-radius:3px;background:#EFEBE0;margin-top:9px;overflow:hidden}
+.jbar i{display:block;height:100%}
+.jseg.on .jbar i{background:var(--ok);width:100%}
+.jseg.part .jbar i{background:var(--warn);width:75%}
+.jseg.offseg{border-style:dashed;background:repeating-linear-gradient(45deg,#FCFBF8 0 6px,#F4F1E9 6px 12px)}
+.jseg.offseg .jbar i{width:0}
+.jstat{display:block;font-size:11.5px;font-weight:700;margin-top:6px;color:var(--muted)}
+.jstat.ok-t{color:var(--ok)}
+.jstat.warn-t{color:var(--warn)}
+
+/* ---------- v2 additions ---------- */
+.chain.mini{gap:6px;row-gap:8px}
+.chain.mini .node{padding:4px 9px;font-size:12px;border-radius:8px}
+.chain.mini .arr{font-size:12px}
+.tag.ok{color:var(--ok);background:var(--ok-bg)}
+.alertcard.ask{border-left-color:var(--brand)}
+.yearspark{width:100%;height:26px}
+.yearspark polyline{fill:none;stroke:var(--faint);stroke-width:1.4}
+
+/* ---------- footer, toast ---------- */
+.foot{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--faint);font-size:12px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;font-size:13px;padding:9px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* ---------- responsive ---------- */
+@media (max-width:920px){
+  .topbar-in{height:auto;padding:10px 0;flex-wrap:wrap;gap:10px}
+  .switch{order:3;width:100%;margin-left:0}
+  .switch button{flex:1;justify-content:center}
+  .switch button .kbd{display:none}
+  .brand small{display:none}
+  .brief-head{flex-direction:column;align-items:flex-start;gap:6px}
+  .headline p{font-size:17.5px}
+  .arearow{grid-template-columns:14px 76px 1fr}
+  .arearow .spark{display:none}
+  .ovi-grid{grid-template-columns:1fr}
+  .ovi-grid > *{grid-column:1 !important;grid-row:auto !important}
+  .wallseg{display:none}
+  .crosszone{order:-1;margin-top:0}
+  .map-grid{grid-template-columns:1fr}
+  .maparrow{transform:rotate(90deg);height:34px}
+  .journey{grid-template-columns:1fr}
+  .prio-note{margin-left:0;width:100%}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand"><span class="mark">한</span>한눈보안 <small>CEO 보안 대시보드 프로토타입</small></div>
+    <div class="topdate mono">2026-07-09 (목)</div>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="view-wall" class="view active">
+  <div class="brief-head">
+    <div>
+      <h2 class="v-title">회사 보안 현황: 안과 밖</h2>
+      <p class="v-sub">왼쪽은 세상이 우리를 보는 눈, 오른쪽은 우리가 지키는 것. 가운데가 회사의 벽입니다</p>
+    </div>
+    <div class="headchips"><span class="chip danger">긴급 2</span><span class="chip warn">확인 4</span></div>
+  </div>
+
+  <div class="ovi-grid">
+    <div class="colhead gc1 gr1"><h3>밖에서 본 회사</h3><p>세상이 우리를 보는 눈</p></div>
+
+    <div class="card ovi-card gc1 gr2">
+      <div class="ovi-top"><span class="dot ok"></span><span class="ovi-name">뉴스 평판</span><span class="chip ok">정상</span></div>
+      <div class="big">긍정 3 <span class="sep">/</span> 부정 0</div>
+      <div class="ovi-sub">Perplexity 특이사항 판정: 없음 / 7일 연속 특이 없음</div>
+    </div>
+
+    <div class="card ovi-card gc1 gr3">
+      <div class="ovi-top"><span class="dot ok"></span><span class="ovi-name">채용 평판</span><span class="chip warn">관찰</span></div>
+      <div class="big mono">3.8</div>
+      <div class="ovi-sub">Jobplanet, 30일 -0.2 / 최근 리뷰 키워드: 야근, 복지</div>
+    </div>
+
+    <div class="card ovi-card gc1 gr4 hot">
+      <div class="ovi-top"><span class="dot danger"></span><span class="ovi-name">다크웹 노출</span><span class="chip danger">긴급</span><span class="linkno">1</span></div>
+      <div class="big">신규 2건</div>
+      <div class="ovi-sub">유형: 계정 정보 / 그중 1건은 퇴사자 계정으로 확인 / 상세 내용은 잠겨 있습니다</div>
+      <div class="ovi-actions"><button type="button" class="btn lockbtn sm">상세 열람: ZeroDarkWeb Pro &#128274;</button></div>
+    </div>
+
+    <div class="card ovi-card gc1 gr5">
+      <div class="ovi-top"><span class="dot warn"></span><span class="ovi-name">홈페이지 관문</span><span class="chip warn">확인</span></div>
+      <div class="big">가동 중</div>
+      <div class="ovi-sub">보안 인증서 만료 <span class="mono">D-14</span></div>
+      <div class="ovi-actions"><button type="button" class="btn sm">갱신 일정 잡기</button></div>
+    </div>
+
+    <div class="wallseg gc2 gr2 first" aria-hidden="true"></div>
+    <div class="wallseg gc2 gr3" aria-hidden="true"></div>
+    <div class="wallseg gc2 gr4" aria-hidden="true">
+      <div class="crackwrap">
+        <svg viewBox="0 0 22 64"><path d="M11 0 L6 14 L15 26 L5 42 L14 54 L11 64"/></svg>
+        <span class="linkno">1</span>
+      </div>
+    </div>
+    <div class="wallseg gc2 gr5 last" aria-hidden="true"></div>
+
+    <div class="colhead gc3 gr1"><h3>안에서 지키는 회사</h3><p>우리가 지키고 있는 것</p></div>
+
+    <div class="card ovi-card gc3 gr2">
+      <div class="ovi-top"><span class="dot warn"></span><span class="ovi-name">메일 흐름 (SpamSniper)</span><span class="chip warn">비정상 5건</span></div>
+      <div class="big mono">1,240통</div>
+      <div class="bandbar"><span class="band"></span><span class="tick"></span></div>
+      <div class="ovi-sub">평소 범위 1,000~1,400 (같은 요일 4주 기준)</div>
+      <svg class="yearspark" viewBox="0 0 240 26" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,18 20,17 40,19 60,15 80,16 100,13 120,15 140,12 160,14 180,11 200,13 220,10 240,12"/></svg>
+      <div class="ovi-sub">지난 1년 송수신 추이 / 주요 상대: LG전자, KISA, 삼성전자</div>
+      <div class="ovi-sub">새 상대 3곳: fifan.com, directusa.com, 대한상공회의소(korcham.net) <span class="tag warn">확인 필요</span></div>
+    </div>
+
+    <div class="card ovi-card gc3 gr3 hot">
+      <div class="ovi-top"><span class="dot danger"></span><span class="ovi-name">요주의 인원</span><span class="chip danger">긴급 1건</span></div>
+      <div class="chain mini">
+        <span class="node cnt hot">휴일 메일<small>7/3</small></span>
+        <span class="arr">-&gt;</span>
+        <span class="node int hot">USB 시도 12건<small>7/7 19:00</small></span>
+        <span class="arr">-&gt;</span>
+        <span class="node cnt hot">외부 첨부 메일<small>19:05</small></span>
+      </div>
+      <div class="ovi-sub">같은 인원의 메일, PC 이벤트 12건 누적 / 실명은 보안담당자 권한에서만 표시됩니다</div>
+      <div class="ovi-actions"><button type="button" class="btn primary sm">보안담당자 조사 지시</button></div>
+    </div>
+
+    <div class="card ovi-card gc3 gr4 hot">
+      <div class="ovi-top"><span class="dot danger"></span><span class="ovi-name">퇴사자 계정 활동</span><span class="chip danger">긴급</span><span class="linkno">1</span></div>
+      <div class="big">메일 5건 발송</div>
+      <div class="ovi-sub">퇴사자 계정 <span class="mono">w***@jiran.com</span> 에서 지난 24시간 발송 / 다크웹 노출 계정과 동일</div>
+      <div class="ovi-actions"><button type="button" class="btn primary sm">계정 잠금 지시</button></div>
+    </div>
+
+    <div class="card ovi-card gc3 gr5">
+      <div class="ovi-top"><span class="dot warn"></span><span class="ovi-name">내부 PC 방어 (OfficeKeeper)</span><span class="chip warn">확인</span></div>
+      <div class="ministats">
+        <span class="ms"><span class="k">백신</span><span class="v mono">90/90</span></span>
+        <span class="ms"><span class="k">DLP</span><span class="v mono warn-t">81/90</span></span>
+        <span class="ms"><span class="k">기기</span><span class="v mono">100대</span></span>
+      </div>
+      <div class="ovi-sub">영업2팀 USB +50% (10 -&gt; 15건) <span class="tag warn">확인</span></div>
+      <div class="ovi-sub">연구개발부 파일 반출 +20%: 배포 일정 일치 <span class="tag ok">정상 추정</span></div>
+      <div class="rx"><span>처방: 미설치 9명에 OfficeKeeper 설치</span><button type="button" class="btn sm">설치 견적</button></div>
+    </div>
+
+    <div class="card crosszone">
+      <div class="cz-label">벽을 넘은 신호 <span class="count">1</span></div>
+      <div class="cz-item">
+        <span class="linkno">1</span>
+        <div class="cz-body">
+          <div class="cz-title">다크웹 노출 계정 = 퇴사자 계정, 지난 24시간 메일 5건 발송</div>
+          <div class="cz-sub">밖의 노출과 안의 발신 활동이 같은 계정에서 관측되었습니다. 계정 잠금과 비밀번호 변경을 권고합니다.</div>
+        </div>
+        <button type="button" class="btn primary">계정 잠금 지시</button>
+      </div>
+      <div class="cz-empty">그 외 이번 주 벽을 관통한 신호는 없습니다</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">프로토타입 v0.2, 시연 데이터 기준 2026-07-09. 개인 계정은 마스킹되며, 실명과 원본 로그는 보안담당자 권한 화면에서 확인합니다.</div></footer>
+
+<div class="toast" id="toast">프로토타입: 이 동작은 아직 연결되지 않았습니다</div>
+<script>
+(function(){
+  var toast=document.getElementById('toast');var tm=null;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.btn');
+    if(b&&toast){toast.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){toast.classList.remove('show');},1600);}
+    });
+  })();
+</script>
+</body>
+</html>

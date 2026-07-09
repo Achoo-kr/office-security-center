@@ -95,7 +95,6 @@ jobs:
       - name: Build release
         run: |
           mix assets.deploy
-          mix compile
           mix release --overwrite
           tar -czf office_security_center.tar.gz -C _build/prod/rel office_security_center
 

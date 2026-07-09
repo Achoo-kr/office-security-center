@@ -47,7 +47,7 @@ jobs:
         run: mix format --check-formatted
 
       - name: Check unused locked dependencies
-        run: mix deps.unlock --check-unused
+        run: MIX_ENV=dev mix deps.unlock --check-unused
 
       - name: Check Syncept specs
         run: elixir scripts/spec_check.exs --docs docs
